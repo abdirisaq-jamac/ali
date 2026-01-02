@@ -1,0 +1,168 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Role Management - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-purple-600 fas fa-user-shield"></i>
+                Role Management
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">Manage roles and permissions for your organization</p>
+        </div>
+        {% if rbac.is_superuser or rbac.can_add.role_management %}
+        <a href="{% url 'role_create' %}"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg shadow hover:bg-purple-700 transition-all">
+            <i class="mr-2 fas fa-plus"></i> Create New Role
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search Bar -->
+    <div class="bg-white rounded-lg shadow-sm p-4 mb-6 border border-gray-200">
+        <form method="get" action="{% url 'role_list' %}" class="flex gap-3 items-end">
+            <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Search Roles</label>
+                <div class="relative">
+                    <input type="text" name="search" value="{{ search }}" placeholder="Search by name or description..."
+                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                </div>
+            </div>
+            <button type="submit"
+                class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 transition-colors">
+                <i class="fas fa-search mr-1"></i> Search
+            </button>
+            {% if search %}
+            <a href="{% url 'role_list' %}"
+                class="px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                <i class="fas fa-times"></i>
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Roles Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for role in roles %}
+        <div
+            class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition-shadow">
+            <!-- Role Header -->
+            <div class="bg-gradient-to-r from-purple-500 to-indigo-600 px-5 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fas fa-user-tag text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-lg">{{ role.name }}</h3>
+                            <span class="text-xs text-purple-100">{{ role.users.count }} user{{
+                                role.users.count|pluralize }}</span>
+                        </div>
+                    </div>
+                    {% if role.is_active %}
+                    <span class="px-2 py-1 text-xs font-semibold bg-green-400 text-white rounded-full">Active</span>
+                    {% else %}
+                    <span class="px-2 py-1 text-xs font-semibold bg-gray-400 text-white rounded-full">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Role Body -->
+            <div class="p-5">
+                <!-- Description -->
+                {% if role.description %}
+                <p class="text-sm text-gray-600 mb-4 line-clamp-2">{{ role.description }}</p>
+                {% else %}
+                <p class="text-sm text-gray-400 italic mb-4">No description provided</p>
+                {% endif %}
+
+                <!-- Global Permissions -->
+                <div class="mb-4">
+                    <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Global Restrictions
+                    </h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span
+                            class="inline-flex items-center px-2 py-1 rounded text-xs font-medium {% if role.can_download %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            <i class="fas fa-download mr-1"></i> Download
+                        </span>
+                        <span
+                            class="inline-flex items-center px-2 py-1 rounded text-xs font-medium {% if role.can_print %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            <i class="fas fa-print mr-1"></i> Print
+                        </span>
+                        <span
+                            class="inline-flex items-center px-2 py-1 rounded text-xs font-medium {% if role.can_export_excel %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            <i class="fas fa-file-excel mr-1"></i> Excel
+                        </span>
+                        <span
+                            class="inline-flex items-center px-2 py-1 rounded text-xs font-medium {% if role.can_export_pdf %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            <i class="fas fa-file-pdf mr-1"></i> PDF
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Module Permissions Summary -->
+                <div class="mb-4">
+                    <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Modules ({{
+                        role.module_permissions.count }})</h4>
+                    <div class="flex flex-wrap gap-1">
+                        {% for perm in role.module_permissions.all|slice:":5" %}
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-purple-100 text-purple-700">
+                            {{ perm.get_module_display }}
+                        </span>
+                        {% endfor %}
+                        {% if role.module_permissions.count > 5 %}
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">
+                            +{{ role.module_permissions.count|add:"-5" }} more
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 pt-4 border-t border-gray-100">
+                    <a href="{% url 'role_permissions' role.pk %}"
+                        class="flex-1 inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+                        <i class="fas fa-key mr-1"></i> Permissions
+                    </a>
+                    {% if rbac.is_superuser or rbac.can_edit.role_management %}
+                    <a href="{% url 'role_update' role.pk %}"
+                        class="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {% endif %}
+                    {% if rbac.is_superuser or rbac.can_delete.role_management %}
+                    <a href="{% url 'role_delete' role.pk %}"
+                        class="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full">
+            <div class="bg-white rounded-xl shadow-sm p-12 text-center border border-gray-100">
+                <div class="h-16 w-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-shield text-purple-500 text-2xl"></i>
+                </div>
+                <h3 class="text-gray-800 font-medium text-lg">No Roles Found</h3>
+                <p class="text-gray-500 mt-1 text-sm">Get started by creating your first role.</p>
+                {% if rbac.is_superuser or rbac.can_add.role_management %}
+                <a href="{% url 'role_create' %}"
+                    class="inline-flex items-center mt-4 px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    <i class="fas fa-plus mr-2"></i> Create First Role
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

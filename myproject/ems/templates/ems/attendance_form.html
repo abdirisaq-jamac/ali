@@ -1,0 +1,181 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Attendance - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                {% if action == 'Create' %}
+                <i class="text-emerald-600 fas fa-calendar-plus"></i>
+                {% else %}
+                <i class="text-emerald-600 fas fa-calendar-check"></i>
+                {% endif %}
+                {{ action }} Attendance
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                {% if action == 'Create' %}Record new attendance{% else %}Update attendance record{% endif %}
+            </p>
+        </div>
+        <a href="{% url 'attendance_list' %}"
+            class="text-gray-500 hover:text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <i class="fas fa-times text-lg"></i>
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100">
+        <form method="post" class="p-6">
+            {% csrf_token %}
+
+            <!-- Row 1: Employee & Date -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Employee -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-user text-gray-400 mr-1"></i> Employee <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.employee }}
+                    {% if form.employee.errors %}
+                    <p class="mt-1 text-xs text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{
+                        form.employee.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Date -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-calendar text-gray-400 mr-1"></i> Date <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.date }}
+                    {% if form.date.errors %}
+                    <p class="mt-1 text-xs text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{
+                        form.date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Row 2: Status -->
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-info-circle text-gray-400 mr-1"></i> Status <span class="text-red-500">*</span>
+                </label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                <p class="mt-1 text-xs text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{
+                    form.status.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Row 3: Time Inputs -->
+            <div id="time-section" class="mb-4 bg-blue-50 rounded-lg p-4 border border-blue-100">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-semibold text-blue-800">
+                        <i class="fas fa-clock mr-1"></i> Work Time
+                    </span>
+                    <span class="text-xs text-blue-600 bg-white px-2 py-1 rounded border border-blue-200">08:00 -
+                        12:00</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-blue-700 mb-1">Time In</label>
+                        {{ form.time_in }}
+                        {% if form.time_in.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.time_in.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-blue-700 mb-1">Time Out</label>
+                        {{ form.time_out }}
+                        {% if form.time_out.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.time_out.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4: Notes (Optional) -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-sticky-note text-gray-400 mr-1"></i> Notes <span
+                        class="text-gray-400 font-normal">(optional)</span>
+                </label>
+                {{ form.notes }}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="{% url 'attendance_list' %}"
+                    class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i> Cancel
+                </a>
+                <button type="submit"
+                    class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg shadow-md hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-200 transition-all">
+                    <i class="fas fa-save mr-2"></i> Save Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    #id_employee,
+    #id_date,
+    #id_status,
+    #id_time_in,
+    #id_time_out,
+    #id_notes {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.15s;
+    }
+
+    #id_employee:focus,
+    #id_date:focus,
+    #id_status:focus,
+    #id_time_in:focus,
+    #id_time_out:focus,
+    #id_notes:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    #id_notes {
+        resize: none;
+        min-height: 60px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var statusSelect = document.getElementById('id_status');
+        var timeSection = document.getElementById('time-section');
+        var timeIn = document.getElementById('id_time_in');
+        var timeOut = document.getElementById('id_time_out');
+
+        function toggleTimeSection() {
+            if (statusSelect && statusSelect.value === 'Absent') {
+                timeSection.style.opacity = '0.5';
+                timeSection.style.pointerEvents = 'none';
+                if (timeIn) timeIn.value = '';
+                if (timeOut) timeOut.value = '';
+            } else {
+                timeSection.style.opacity = '1';
+                timeSection.style.pointerEvents = 'auto';
+            }
+        }
+
+        if (statusSelect) {
+            statusSelect.addEventListener('change', toggleTimeSection);
+            toggleTimeSection();
+        }
+    });
+</script>
+{% endblock %}

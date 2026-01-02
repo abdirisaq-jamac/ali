@@ -1,0 +1,147 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Profile - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-8 container-fluid max-w-6xl mx-auto">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-800">Account Settings</h1>
+        <p class="text-gray-500 text-sm mt-1">Manage your profile and account preferences</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- LEFT COLUMN: Identity Card -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="h-32 bg-gradient-to-r from-blue-600 to-indigo-600"></div>
+                <div class="px-6 pb-6 relative">
+                    <div class="absolute -top-12 left-6">
+                        {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}"
+                            class="h-24 w-24 rounded-xl border-4 border-white shadow-md object-cover bg-white">
+                        {% else %}
+                        <div
+                            class="h-24 w-24 rounded-xl border-4 border-white shadow-md bg-white flex items-center justify-center text-4xl text-gray-400">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pt-14">
+                        <h2 class="text-xl font-bold text-gray-800">{{ request.user.username }}</h2>
+                        <p class="text-sm text-gray-500 font-medium">{{ request.user.email }}</p>
+
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-gray-600">
+                                <i class="fas fa-id-card mr-1"></i> Staff
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-green-100 text-green-700">
+                                <i class="fas fa-circle text-[8px] mr-1"></i> Active
+                            </span>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-gray-100">
+                            <a href="{% url 'logout' %}"
+                                class="inline-flex items-center px-4 py-2 bg-red-50 text-red-700 text-sm font-medium rounded-lg hover:bg-red-100 transition-colors">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Sign Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bio Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4">About</h3>
+                {% if profile.bio %}
+                <p class="text-gray-600 text-sm leading-relaxed">{{ profile.bio }}</p>
+                {% else %}
+                <p class="text-gray-400 text-sm italic">No biography added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Edit Form -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="pb-4 border-b border-gray-100 mb-6 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">Edit Profile</h3>
+                <span class="text-xs text-gray-400"><i class="fas fa-lock mr-1"></i> Secure</span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-5">
+                {% csrf_token %}
+
+                <!-- Layout Grid for Form -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Bio / Description</label>
+                    {{ form.bio }}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Profile Photo</label>
+                    <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-gray-50">
+                        <div class="flex-shrink-0 text-gray-400">
+                            <i class="fas fa-image text-xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            {{ form.profile_image }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 mt-6 border-t border-gray-100 flex justify-end">
+                    <button type="submit"
+                        class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all flex items-center">
+                        <i class="fas fa-save mr-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Clean inputs */
+    #id_username,
+    #id_email,
+    #id_bio {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        color: #1e293b;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+
+    #id_username:focus,
+    #id_email:focus,
+    #id_bio:focus {
+        outline: none;
+        background-color: #fff;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Readonly styling */
+    #id_username[readonly] {
+        background-color: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}

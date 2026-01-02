@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Employee Management System{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false,
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'ems/css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        /* Flexbox layout for sidebar to position logout at bottom */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-menu {
+            flex: 1;
+        }
+
+        /* User section styling */
+        .user-section {
+            margin-top: auto;
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            color: #e5e7eb;
+        }
+
+        .user-info i {
+            font-size: 1.5rem;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-status {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: white;
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header" style="text-align: center;">
+            <img src="{% static 'ems/images/ministry_logo.png' %}" alt="EMS Logo"
+                style="width: 80px; height: 80px; margin-bottom: 10px; object-fit: contain;">
+            <h2 style="font-size: 1.2rem;">EMS</h2>
+            <p style="font-size: 0.75rem;">Ministry of Public Works, Transportation and Reconstruction</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{% url 'dashboard' %}" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            {% if rbac.is_superuser or rbac.can_view.employee_attendance %}
+            <li class="nav-item">
+                <a href="{% url 'employee_list' %}" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    <span>Employee </span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.attendance %}
+            <li class="nav-item">
+                <a href="{% url 'attendance_list' %}" class="nav-link">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.weekly_attendance %}
+            <li class="nav-item">
+                <a href="{% url 'weekly_attendance' %}" class="nav-link">
+                    <i class="fas fa-calendar-week"></i>
+                    <span>Weekly Attendance</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.monthly_attendance %}
+            <li class="nav-item">
+                <a href="{% url 'monthly_attendance' %}" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Monthly Attendance</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.yearly_attendance %}
+            <li class="nav-item">
+                <a href="{% url 'yearly_attendance' %}" class="nav-link">
+                    <i class="fas fa-calendar"></i>
+                    <span>Yearly Attendance</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.monthly_reports %}
+            <li class="nav-item">
+                <a href="{% url 'report' %}" class="nav-link">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.profile %}
+            <li class="nav-item">
+                <a href="{% url 'profile' %}" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.user_management %}
+            <li class="nav-item">
+                <a href="{% url 'user_list' %}" class="nav-link {% if 'users' in request.path %}active{% endif %}">
+                    <i class="fas fa-users-cog"></i>
+                    <span>User Management</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_view.role_management %}
+            <li class="nav-item">
+                <a href="{% url 'role_list' %}" class="nav-link {% if 'roles' in request.path %}active{% endif %}">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Role Management</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+
+        <!-- User section at the bottom -->
+        <div class="user-section">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                    <div class="user-name">{{ user.username }}</div>
+                    <div class="user-status">Logged In</div>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-wrapper">
+            <!-- Messages -->
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i
+                        class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+
+
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="{% static 'ems/js/main.js' %}"></script>
+
+    <!-- Auto Logout Script -->
+    <script>
+            (function () {
+                // Check auth status safely
+                const isAuth = {{ user.is_authenticated| yesno: "true,false"
+            }};
+
+        if (isAuth) {
+            let idleTimer;
+            const idleTimeout = 10 * 60 * 1000; // 10 minutes
+
+            function logout() {
+                const logoutForm = document.querySelector('form[action*="logout"]');
+                if (logoutForm) {
+                    logoutForm.submit();
+                } else {
+                    window.location.href = "{% url 'logout' %}";
+                }
+            }
+
+            function resetTimer() {
+                if (idleTimer) clearTimeout(idleTimer);
+                idleTimer = setTimeout(logout, idleTimeout);
+            }
+
+            // Reset timer on any user interaction
+            const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'];
+            events.forEach(event => {
+                document.addEventListener(event, resetTimer, true);
+            });
+
+            // Immediate logout if user leaves the tab/browser
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'hidden') {
+                    logout();
+                }
+            });
+
+            // Initialize timer on load
+            resetTimer();
+        }
+        }) ();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

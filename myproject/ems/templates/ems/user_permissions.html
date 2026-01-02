@@ -1,0 +1,211 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}User Permissions: {{ user_obj.username }} - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-purple-600 fas fa-user-shield"></i>
+                User Permissions
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">Configure access for user: <span class="font-bold text-gray-800">{{
+                    user_obj.username }}</span></p>
+        </div>
+        <a href="{% url 'user_list' %}"
+            class="text-gray-500 hover:text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <i class="fas fa-times text-lg"></i>
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Role Selection Card -->
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100 mb-6">
+            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 py-4">
+                <h3 class="font-bold text-white text-lg flex items-center">
+                    <i class="fas fa-id-badge mr-2"></i>
+                    Primary Role
+                </h3>
+            </div>
+            <div class="p-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Assign Role</label>
+                <select name="role"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">-- No Role Assigned --</option>
+                    {% for role in roles %}
+                    <option value="{{ role.id }}" {% if user_role.role_id == role.id %}selected{% endif %}>{{ role.name }}
+                        - {{ role.description|default:"No description" }}</option>
+                    {% endfor %}
+                </select>
+                <p class="mt-2 text-xs text-gray-500">The role defines the base permissions (View, Add, Edit, Delete)
+                    for each module.</p>
+            </div>
+        </div>
+
+        <!-- Action Permissions Card -->
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100 mb-6">
+            <div class="bg-gradient-to-r from-purple-500 to-pink-600 px-6 py-4">
+                <h3 class="font-bold text-white text-lg flex items-center">
+                    <i class="fas fa-tasks mr-2"></i>
+                    Action Permissions
+                </h3>
+            </div>
+            <div class="p-6">
+                <p class="text-sm text-gray-600 mb-6">Specify which output and export actions this user is allowed to
+                    perform across the system.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Print -->
+                    <label
+                        class="flex items-center gap-4 p-4 border border-gray-100 rounded-xl hover:bg-gray-50 cursor-pointer transition-all group">
+                        <div
+                            class="h-12 w-12 bg-cyan-50 rounded-lg flex items-center justify-center text-cyan-600 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-print text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <span class="block font-bold text-gray-800">Print</span>
+                            <span class="text-xs text-gray-500 italic">Allow printing records and reports</span>
+                        </div>
+                        <input type="checkbox" name="can_print"
+                            class="h-6 w-6 rounded text-purple-600 focus:ring-purple-500" {% if
+                            user_role.can_print_override %}checked{% endif %}>
+                    </label>
+
+                    <!-- PDF -->
+                    <label
+                        class="flex items-center gap-4 p-4 border border-gray-100 rounded-xl hover:bg-gray-50 cursor-pointer transition-all group">
+                        <div
+                            class="h-12 w-12 bg-red-50 rounded-lg flex items-center justify-center text-red-600 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-file-pdf text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <span class="block font-bold text-gray-800">PDF Export</span>
+                            <span class="text-xs text-gray-500 italic">Allow exporting data to PDF format</span>
+                        </div>
+                        <input type="checkbox" name="can_pdf"
+                            class="h-6 w-6 rounded text-purple-600 focus:ring-purple-500" {% if
+                            user_role.can_export_pdf_override %}checked{% endif %}>
+                    </label>
+
+                    <!-- Excel -->
+                    <label
+                        class="flex items-center gap-4 p-4 border border-gray-100 rounded-xl hover:bg-gray-50 cursor-pointer transition-all group">
+                        <div
+                            class="h-12 w-12 bg-green-50 rounded-lg flex items-center justify-center text-green-600 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-file-excel text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <span class="block font-bold text-gray-800">Excel Export</span>
+                            <span class="text-xs text-gray-500 italic">Allow exporting data to Excel/CSV</span>
+                        </div>
+                        <input type="checkbox" name="can_excel"
+                            class="h-6 w-6 rounded text-purple-600 focus:ring-purple-500" {% if
+                            user_role.can_export_excel_override %}checked{% endif %}>
+                    </label>
+
+                    <!-- Downoad -->
+                    <label
+                        class="flex items-center gap-4 p-4 border border-gray-100 rounded-xl hover:bg-gray-50 cursor-pointer transition-all group">
+                        <div
+                            class="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-download text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <span class="block font-bold text-gray-800">Direct Download</span>
+                            <span class="text-xs text-gray-500 italic">Allow direct file downloads</span>
+                        </div>
+                        <input type="checkbox" name="can_download"
+                            class="h-6 w-6 rounded text-purple-600 focus:ring-purple-500" {% if
+                            user_role.can_download_override %}checked{% endif %}>
+                    </label>
+                </div>
+
+                <!-- Preset Helper -->
+                <div class="mt-8 pt-6 border-t border-gray-100">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">Quick Presets</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="setActions('all')"
+                            class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">Excel,
+                            PDF & Print</button>
+                        <button type="button" onclick="setActions('excel')"
+                            class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">Excel
+                            Only</button>
+                        <button type="button" onclick="setActions('pdf')"
+                            class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">PDF
+                            Only</button>
+                        <button type="button" onclick="setActions('print')"
+                            class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">Print
+                            Only</button>
+                        <button type="button" onclick="setActions('none')"
+                            class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-semibold transition-colors">Clear
+                            All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Effective Permissions Preview -->
+        <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 mb-8">
+            <h3 class="font-bold text-gray-800 text-sm mb-4 flex items-center">
+                <i class="fas fa-eye mr-2 text-gray-500"></i>
+                Effective Module Access Summary
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {% if user_role.role %}
+                {% for perm in user_role.role.module_permissions.all %}
+                <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100">
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-tighter">{{
+                        perm.get_module_display }}</span>
+                    <span
+                        class="block text-sm font-semibold mt-1 {% if 'no_access' in perm.permission_level %}text-red-500{% elif 'full' in perm.permission_level %}text-green-600{% else %}text-blue-600{% endif %}">
+                        {{ perm.get_permission_level_display }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-span-full py-4 text-center text-gray-400 italic text-sm">
+                    Assign a role to see module-specific permissions.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-between">
+            <a href="{% url 'user_list' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">
+                Cancel
+            </a>
+            <button type="submit"
+                class="inline-flex items-center px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-lg transform active:scale-95 transition-all">
+                <i class="fas fa-save mr-2"></i> Save Permissions
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function setActions(type) {
+        const print = document.querySelector('input[name="can_print"]');
+        const pdf = document.querySelector('input[name="can_pdf"]');
+        const excel = document.querySelector('input[name="can_excel"]');
+        const download = document.querySelector('input[name="can_download"]');
+
+        if (type === 'all') {
+            print.checked = true; pdf.checked = true; excel.checked = true; download.checked = true;
+        } else if (type === 'excel') {
+            print.checked = false; pdf.checked = false; excel.checked = true; download.checked = true;
+        } else if (type === 'pdf') {
+            print.checked = false; pdf.checked = true; excel.checked = false; download.checked = true;
+        } else if (type === 'print') {
+            print.checked = true; pdf.checked = false; excel.checked = false; download.checked = false;
+        } else if (type === 'none') {
+            print.checked = false; pdf.checked = false; excel.checked = false; download.checked = false;
+        }
+    }
+</script>
+{% endblock %}

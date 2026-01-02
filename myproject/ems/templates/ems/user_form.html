@@ -1,0 +1,347 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid max-w-3xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-blue-600 fas fa-user-plus"></i>
+                {{ title }}
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                {% if user_obj %}
+                Update user settings and role assignment
+                {% else %}
+                Create a new user and assign a role
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'user_list' %}"
+            class="text-gray-500 hover:text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <i class="fas fa-times text-lg"></i>
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100">
+        <form method="post" class="p-6">
+            {% csrf_token %}
+
+            <!-- Basic Information Section -->
+            <div class="mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-user text-blue-500 mr-2"></i> Basic Information
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Username -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Username <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <p class="mt-1 text-xs text-red-600">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            {{ form.username.errors.0 }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Email Address
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <p class="mt-1 text-xs text-red-600">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            {{ form.email.errors.0 }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Password Fields (only for create) -->
+                {% if not user_obj %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Password <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <p class="mt-1 text-xs text-red-600">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            {{ form.password.errors.0 }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Confirm Password <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.confirm_password }}
+                        {% if form.confirm_password.errors %}
+                        <p class="mt-1 text-xs text-red-600">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            {{ form.confirm_password.errors.0 }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Status Checkboxes -->
+                <div class="flex gap-6 mt-4">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        {{ form.is_active }}
+                        <span class="text-sm font-medium text-gray-700">Active User</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        {{ form.is_staff }}
+                        <span class="text-sm font-medium text-gray-700">Staff Status</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Role Assignment Section -->
+            <div class="bg-purple-50 rounded-lg p-5 mb-6 border border-purple-100">
+                <h3 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <i class="fas fa-user-shield text-purple-500 mr-2"></i> Role Assignment
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            Select Existing Role
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.role.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            ...Or Type New Role Name
+                        </label>
+                        {{ form.manual_role }}
+                        {% if form.manual_role.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.manual_role.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 italic mb-4">Assigning a role grants predefined access to system
+                    modules.</p>
+
+                <!-- Module Access Required by User -->
+                <div class="bg-white rounded-lg border border-purple-100 overflow-hidden shadow-sm mt-4">
+                    <div class="bg-purple-100 px-4 py-3 border-b border-purple-100 flex justify-between items-center">
+                        <span class="text-xs font-bold text-purple-700 uppercase">Direct Module Access Control</span>
+                        <span class="text-[10px] bg-purple-200 text-purple-700 px-2 py-0.5 rounded-full">Required
+                            Permissions</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-50 text-gray-600 border-b border-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 font-bold uppercase tracking-tight">Module</th>
+                                    <th class="px-4 py-2 font-bold uppercase tracking-tight">Access Level</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-calendar-check text-purple-400"></i> Attendance
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_attendance }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-users text-purple-400"></i> Employee Attendance
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_employee_attendance }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-calendar-week text-purple-400"></i> Weekly Attendance
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_weekly_attendance }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-calendar text-purple-400"></i> Yearly Attendance
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_yearly_attendance }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-file-invoice text-purple-400"></i> Monthly Reports
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_monthly_reports }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-user-circle text-purple-400"></i> Profile
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_profile }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-user-shield text-purple-400"></i> User Management
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_user_management }}
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50">
+                                    <td class="px-4 py-2 flex items-center gap-2 text-gray-700 font-medium">
+                                        <i class="fas fa-cog text-purple-400"></i> Role Management
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ form.perm_role_management }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Overrides Section -->
+            <div class="bg-gray-50 rounded-lg p-5 mb-6 border border-gray-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+                    <i class="fas fa-sliders-h text-gray-500 mr-2"></i> User-Specific Overrides
+                </h3>
+                <p class="text-xs text-gray-500 mb-4">Override role settings for this specific user (optional)</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-download text-blue-500 mr-1"></i> Download
+                        </label>
+                        {{ form.can_download_override }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-print text-cyan-500 mr-1"></i> Print
+                        </label>
+                        {{ form.can_print_override }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-file-excel text-green-500 mr-1"></i> Export Excel
+                        </label>
+                        {{ form.can_export_excel_override }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-file-pdf text-red-500 mr-1"></i> Export PDF
+                        </label>
+                        {{ form.can_export_pdf_override }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="{% url 'user_list' %}"
+                    class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i> Cancel
+                </a>
+                <div class="flex gap-3">
+                    {% if user_obj %}
+                    <a href="{% url 'user_password_change' user_obj.pk %}"
+                        class="inline-flex items-center px-4 py-2 text-sm font-medium text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors">
+                        <i class="fas fa-key mr-1"></i> Change Password
+                    </a>
+                    {% endif %}
+                    <button type="submit"
+                        class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 transition-all">
+                        <i class="fas fa-save mr-2"></i> {{ button_text }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Global styles for forms */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select.form-select {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid #e1e4e8;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        ring: 3px rgba(59, 130, 246, 0.1);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Specific overrides */
+    #id_username,
+    #id_email,
+    #id_password,
+    #id_confirm_password,
+    #id_role,
+    #id_manual_role {
+        /* Handled by global selector */
+    }
+
+    /* Small select overrides for matrix */
+    .divide-y select {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleSelect = document.getElementById('role_select');
+        const manualRoleInput = document.querySelector('input[name="manual_role"]');
+
+        if (roleSelect && manualRoleInput) {
+            roleSelect.addEventListener('change', function () {
+                if (this.value !== "") {
+                    manualRoleInput.value = "";
+                }
+            });
+
+            manualRoleInput.addEventListener('input', function () {
+                if (this.value.trim() !== "") {
+                    roleSelect.value = "";
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

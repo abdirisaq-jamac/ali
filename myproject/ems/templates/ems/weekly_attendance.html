@@ -1,0 +1,174 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+{% load ems_extras %}
+
+{% block title %}Weekly Attendance Tracking - EMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header with Week Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 font-bold flex items-center gap-2">
+                <i class="fas fa-calendar-week text-emerald-600"></i>
+                Weekly Attendance Tracking
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">{{ week_start|date:"M d" }} - {{ week_end|date:"M d" }}, {{
+                current_year }}</p>
+        </div>
+
+        <!-- Week Navigation Controls -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-2 d-inline-flex align-items-center gap-2">
+            <a href="?week_offset={{ week_offset|add:'-1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+
+            {% if week_offset != 0 %}
+            <a href="?week_offset=0" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-calendar-day"></i> This Week
+            </a>
+            {% endif %}
+
+            <a href="?week_offset={{ week_offset|add:'1' }}" class="btn btn-sm btn-outline-secondary">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3">
+            <h3 class="font-semibold text-white text-sm flex items-center">
+                <i class="fas fa-users mr-2"></i>
+                Employees ({{ attendance_data|length }})
+            </h3>
+        </div>
+
+        {% if attendance_data %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-gray-700">Employee</th>
+                        {% for day in week_days %}
+                        <th class="px-3 py-3 text-center font-semibold text-gray-700">
+                            <div class="text-xs text-gray-500">{{ day|date:"D" }}</div>
+                            <div class="font-bold">{{ day|date:"d" }}</div>
+                        </th>
+                        {% endfor %}
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-green-50">
+                            <i class="fas fa-check text-green-600"></i> P
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-yellow-50">
+                            <i class="fas fa-clock text-yellow-600"></i> L
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-red-50">
+                            <i class="fas fa-times text-red-600"></i> A
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in attendance_data %}
+                    <tr class="hover:bg-gray-50 transition-colors cursor-pointer"
+                        onclick="window.location='{% url 'employee_weekly_detail' data.employee.pk %}?week_offset={{ week_offset }}';">
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                {% if data.employee.image %}
+                                <img src="{{ data.employee.image.url }}"
+                                    class="h-10 w-10 rounded-full object-cover border-2 border-gray-200"
+                                    alt="{{ data.employee.name }}">
+                                {% else %}
+                                <div
+                                    class="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold">
+                                    {{ data.employee.name|slice:":2"|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="font-medium text-gray-900">{{ data.employee.name }}</div>
+                                    <div class="text-xs text-gray-500">{{ data.employee.employee_id }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        {% for day in week_days %}
+                        <td class="px-3 py-3 text-center">
+                            {% with record=data.records_by_date|get_item:day %}
+                            {% if record %}
+                            {% if record.status == 'Present' %}
+                            <span
+                                class="inline-flex h-8 w-8 rounded-full bg-green-100 text-green-600 items-center justify-center">
+                                <i class="fas fa-check text-sm"></i>
+                            </span>
+                            {% elif record.status == 'Late' %}
+                            <span
+                                class="inline-flex h-8 w-8 rounded-full bg-yellow-100 text-yellow-600 items-center justify-center">
+                                <i class="fas fa-clock text-sm"></i>
+                            </span>
+                            {% elif record.status == 'Absent' %}
+                            <span
+                                class="inline-flex h-8 w-8 rounded-full bg-red-100 text-red-600 items-center justify-center">
+                                <i class="fas fa-times text-sm"></i>
+                            </span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-gray-300">-</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        {% endfor %}
+
+                        <td class="px-4 py-3 text-center bg-green-50">
+                            <span class="font-bold text-green-700">{{ data.present_count }}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center bg-yellow-50">
+                            <span class="font-bold text-yellow-700">{{ data.late_count }}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center bg-red-50">
+                            <span class="font-bold text-red-700">{{ data.absent_count }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
+            </div>
+            <h3 class="text-gray-800 font-medium">No Attendance Records</h3>
+            <p class="text-gray-500 mt-1 text-sm">No employees have attendance records for this week.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Legend -->
+    <div class="mt-4 bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="flex flex-wrap gap-6 justify-center text-sm">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-6 w-6 rounded-full bg-green-100 text-green-600 items-center justify-center">
+                    <i class="fas fa-check text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>P</strong> = Present</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span
+                    class="inline-flex h-6 w-6 rounded-full bg-yellow-100 text-yellow-600 items-center justify-center">
+                    <i class="fas fa-clock text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>L</strong> = Late</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-6 w-6 rounded-full bg-red-100 text-red-600 items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>A</strong> = Absent</span>
+            </div>
+            <div class="flex items-center gap-2 border-l border-gray-300 pl-4">
+                <span class="text-gray-400">ℹ️</span>
+                <span class="text-gray-600">Click on any employee to view detailed weekly breakdown</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

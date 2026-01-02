@@ -1,0 +1,334 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Reports - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+
+        .sidebar,
+        .no-print {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+        }
+    }
+
+    .tab-active {
+        background: linear-gradient(135deg, #8b5cf6, #6366f1) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-purple-600 fas fa-chart-bar"></i>
+                Reports Overview
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Create, manage, and send attendance & employee reports
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="window.print()"
+                class="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-cyan-500 to-cyan-600 rounded-lg hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-md">
+                <i class="fas fa-print mr-2"></i> Print
+            </button>
+            <a href="{% url 'export_pdf' %}"
+                class="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-red-600 rounded-lg hover:from-red-600 hover:to-red-700 transition-all shadow-md">
+                <i class="fas fa-file-pdf mr-2"></i> PDF
+            </a>
+            <a href="{% url 'export_excel' %}"
+                class="inline-flex items-center px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-green-500 to-green-600 rounded-lg hover:from-green-600 hover:to-green-700 transition-all shadow-md">
+                <i class="fas fa-file-excel mr-2"></i> Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Overview Cards - Colorful -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-5 rounded-xl shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-blue-100 uppercase tracking-wider">Total Records</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ total_records }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-xl">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-500 to-green-600 text-white p-5 rounded-xl shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-green-100 uppercase tracking-wider">Present</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ present_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-xl">
+                    <i class="fas fa-check-circle text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-5 rounded-xl shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-amber-100 uppercase tracking-wider">Late</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ late_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-xl">
+                    <i class="fas fa-clock text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-red-500 to-rose-600 text-white p-5 rounded-xl shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-red-100 uppercase tracking-wider">Absent</p>
+                    <h3 class="text-3xl font-bold mt-1">{{ absent_count }}</h3>
+                </div>
+                <div class="p-3 bg-white/20 rounded-xl">
+                    <i class="fas fa-user-times text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Summary -->
+    <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl shadow-md p-5 mb-6 border border-purple-100">
+        <div class="flex items-center gap-2 mb-4">
+            <div class="p-2 bg-purple-100 rounded-lg">
+                <i class="fas fa-users text-purple-600"></i>
+            </div>
+            <h3 class="font-bold text-gray-800">Employee Summary</h3>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm">
+                <p class="text-3xl font-bold text-purple-600">{{ employee_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 font-medium">Total Employees</p>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm">
+                <p class="text-3xl font-bold text-blue-600">{{ male_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 font-medium">Male</p>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm">
+                <p class="text-3xl font-bold text-pink-600">{{ female_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 font-medium">Female</p>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm">
+                <p class="text-3xl font-bold text-emerald-600">{{ total_hours|default:0 }}</p>
+                <p class="text-sm text-gray-500 font-medium">Total Hours</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Write Report Section -->
+        {% if rbac.is_superuser or rbac.can_add.monthly_reports %}
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-4">
+                <h3 class="font-bold text-white text-lg flex items-center">
+                    <i class="fas fa-pen-fancy mr-3"></i>
+                    Write New Report
+                </h3>
+            </div>
+            <form method="post" action="{% url 'report_create' %}" class="p-5">
+                {% csrf_token %}
+
+                <!-- Report Title -->
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-heading text-gray-400 mr-1"></i> Report Title <span
+                            class="text-red-500">*</span>
+                    </label>
+                    {{ write_form.title }}
+                </div>
+
+                <!-- Report Type, Employee & Date -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-tag text-gray-400 mr-1"></i> Type
+                        </label>
+                        {{ write_form.report_type }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-user text-gray-400 mr-1"></i> Employee
+                        </label>
+                        {{ write_form.employee }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-calendar text-gray-400 mr-1"></i> Report Date
+                        </label>
+                        {{ write_form.report_date }}
+                    </div>
+                </div>
+
+                <!-- Report Content -->
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-file-alt text-gray-400 mr-1"></i> Report Content <span
+                            class="text-red-500">*</span>
+                    </label>
+                    {{ write_form.content }}
+                    <p class="text-xs text-gray-500 mt-1">Include observations, findings, and recommendations</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3 pt-4 border-t border-gray-100">
+                    <button type="submit" name="save"
+                        class="flex-1 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all">
+                        <i class="fas fa-save mr-2"></i> Save Draft
+                    </button>
+                    <button type="submit" name="send"
+                        class="flex-1 inline-flex items-center justify-center px-5 py-3 text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-lg shadow-lg transition-all">
+                        <i class="fas fa-paper-plane mr-2"></i> Finish & Send
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <div
+            class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden flex items-center justify-center p-12">
+            <div class="text-center">
+                <i class="fas fa-lock fa-3x text-gray-200 mb-4"></i>
+                <h3 class="text-gray-500 font-medium">Drafting Restricted</h3>
+                <p class="text-gray-400 text-sm">You don't have permission to write reports.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Saved Reports Section -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-5 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-white text-lg flex items-center">
+                    <i class="fas fa-folder-open mr-3"></i>
+                    Saved Reports
+                </h3>
+                <span class="text-xs font-medium bg-white/20 text-white px-3 py-1 rounded-full">
+                    {{ saved_reports|length }} reports
+                </span>
+            </div>
+
+            <div class="p-4 max-h-[500px] overflow-y-auto">
+                {% if saved_reports %}
+                <div class="space-y-3">
+                    {% for report in saved_reports %}
+                    <div
+                        class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-all">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-semibold text-gray-800 truncate">{{ report.title }}</h4>
+                                <div class="flex items-center gap-3 mt-1">
+                                    <span class="text-xs text-gray-500">
+                                        <i class="fas fa-calendar text-gray-400 mr-1"></i>{{ report.report_date|date:"M
+                                        d, Y" }}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium 
+                                        {% if report.report_type == 'daily' %}bg-blue-100 text-blue-700
+                                        {% elif report.report_type == 'weekly' %}bg-indigo-100 text-indigo-700
+                                        {% elif report.report_type == 'monthly' %}bg-violet-100 text-violet-700
+                                        {% else %}bg-pink-100 text-pink-700{% endif %}">
+                                        {{ report.get_report_type_display }}
+                                    </span>
+                                    {% if report.status == 'sent' %}
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
+                                        <i class="fas fa-check mr-1"></i> Sent
+                                    </span>
+                                    {% else %}
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-700">
+                                        <i class="fas fa-edit mr-1"></i> Draft
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 line-clamp-2 mb-3">{{ report.content|truncatechars:100 }}</p>
+
+                        <!-- Action Buttons: View, Edit, Delete -->
+                        <div class="flex gap-2">
+                            <a href="{% url 'report_detail' report.pk %}"
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                                <i class="fas fa-eye mr-1"></i> View
+                            </a>
+
+                            {% if rbac.is_superuser or rbac.can_edit.monthly_reports %}
+                            <a href="{% url 'report_edit' report.pk %}"
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </a>
+                            {% endif %}
+
+                            {% if rbac.is_superuser or rbac.can_delete.monthly_reports %}
+                            <a href="{% url 'report_delete' report.pk %}"
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-10">
+                    <div class="h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-file-alt text-gray-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-gray-700 font-medium">No Reports Yet</h3>
+                    <p class="text-gray-500 text-sm mt-1">Write your first report using the form</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Form Styling -->
+<style>
+    #id_title,
+    #id_report_type,
+    #id_report_date,
+    #id_content {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    #id_title:focus,
+    #id_report_type:focus,
+    #id_report_date:focus,
+    #id_content:focus {
+        outline: none;
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    #id_content {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}

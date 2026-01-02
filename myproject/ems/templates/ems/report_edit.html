@@ -1,0 +1,108 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Edit Report - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="{% url 'report' %}"
+                class="text-sm text-purple-600 hover:text-purple-700 mb-2 inline-flex items-center">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Reports
+            </a>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2 mt-1">
+                <i class="text-purple-600 fas fa-edit"></i>
+                Edit Report
+            </h1>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4">
+            <h3 class="font-bold text-white text-lg">{{ report.title }}</h3>
+        </div>
+        <form method="post" class="p-5">
+            {% csrf_token %}
+
+            <!-- Report Title -->
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-heading text-gray-400 mr-1"></i> Report Title <span class="text-red-500">*</span>
+                </label>
+                {{ form.title }}
+            </div>
+
+            <!-- Report Type & Date -->
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-tag text-gray-400 mr-1"></i> Type
+                    </label>
+                    {{ form.report_type }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-calendar text-gray-400 mr-1"></i> Report Date
+                    </label>
+                    {{ form.report_date }}
+                </div>
+            </div>
+
+            <!-- Report Content -->
+            <div class="mb-5">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-file-alt text-gray-400 mr-1"></i> Report Content <span
+                        class="text-red-500">*</span>
+                </label>
+                {{ form.content }}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 pt-4 border-t border-gray-100">
+                <a href="{% url 'report' %}"
+                    class="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all">
+                    <i class="fas fa-times mr-2"></i> Cancel
+                </a>
+                <button type="submit" name="save"
+                    class="flex-1 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-all">
+                    <i class="fas fa-save mr-2"></i> Save Changes
+                </button>
+                <button type="submit" name="send"
+                    class="flex-1 inline-flex items-center justify-center px-5 py-3 text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-lg shadow-lg transition-all">
+                    <i class="fas fa-paper-plane mr-2"></i> Save & Send
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    #id_title,
+    #id_report_type,
+    #id_report_date,
+    #id_content {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    #id_title:focus,
+    #id_report_type:focus,
+    #id_report_date:focus,
+    #id_content:focus {
+        outline: none;
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    #id_content {
+        min-height: 200px;
+        resize: vertical;
+    }
+</style>
+{% endblock %}

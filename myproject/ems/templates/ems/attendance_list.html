@@ -1,0 +1,563 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Attendance - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+
+        .sidebar,
+        .no-print {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+        }
+
+        .print-full {
+            width: 100% !important;
+        }
+    }
+
+    .attendance-table-container {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .attendance-table-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .attendance-table-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 3px;
+    }
+
+    .attendance-table-container::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 3px;
+    }
+
+    .attendance-table-container::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid">
+    <!-- Header with Export Options -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-emerald-600 fas fa-calendar-check"></i>
+                Attendance Records
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">Track and manage employee attendance</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <!-- Bulk Selection Top -->
+            <div class="flex items-center mr-3 hidden sm:flex">
+                <input type="checkbox" id="select-all-top-action"
+                    class="rounded text-emerald-600 focus:ring-emerald-500 mr-2">
+                <label for="select-all-top-action"
+                    class="text-sm font-medium text-gray-600 cursor-pointer hover:text-emerald-600">Select All</label>
+            </div>
+
+            <!-- Export Buttons -->
+            {% if rbac.is_superuser or rbac.can_print_module.attendance %}
+            <button onclick="window.print()"
+                class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-cyan-600 rounded-lg hover:bg-cyan-700 transition-colors no-print">
+                <i class="fas fa-print mr-2"></i> Print
+            </button>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_pdf_module.attendance %}
+            <a href="{% url 'export_pdf' %}"
+                class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors no-print">
+                <i class="fas fa-file-pdf mr-2"></i> PDF
+            </a>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_excel_module.attendance %}
+            <a href="{% url 'export_excel' %}"
+                class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors no-print">
+                <i class="fas fa-file-excel mr-2"></i> Excel
+            </a>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_delete.attendance %}
+            <button type="submit" form="bulk-delete-form" id="bulk-delete-btn-header" disabled
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg shadow hover:bg-red-700 transition-all no-print opacity-50 cursor-not-allowed">
+                <i class="mr-2 fas fa-trash"></i> Delete Selected
+            </button>
+            {% endif %}
+
+            {% if rbac.is_superuser or rbac.can_add.attendance %}
+            <a href="{% url 'attendance_create' %}"
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg shadow hover:bg-emerald-700 transition-all no-print">
+                <i class="mr-2 fas fa-plus"></i> Add Record
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Compact Filter Bar -->
+    <div class="bg-white rounded-lg shadow-sm p-3 mb-4 border border-gray-200 no-print">
+        <form method="get" action="{% url 'attendance_list' %}" class="flex flex-wrap gap-3 items-end">
+            <!-- Search Box -->
+            <div class="flex-1 min-w-[180px]">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Search Employee</label>
+                <div class="relative">
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Type name..."
+                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                </div>
+            </div>
+            <div class="flex-1 min-w-[120px]">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                <input type="date" name="date" value="{{ date_filter }}"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            </div>
+            <div class="flex-1 min-w-[140px]">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Employee</label>
+                <select name="employee"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All Employees</option>
+                    {% for emp in employees %}
+                    <option value="{{ emp.pk }}">{{ emp.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex-1 min-w-[120px]">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
+                <select name="status"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="">All</option>
+                    <option value="Present">Present</option>
+                    <option value="Late">Late</option>
+                    <option value="Absent">Absent</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit"
+                    class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-md hover:bg-emerald-700 transition-colors">
+                    <i class="fas fa-search mr-1"></i> Filter
+                </button>
+                {% if date_filter or employee_filter or status_filter or search_query %}
+                <a href="{% url 'attendance_list' %}"
+                    class="px-3 py-2 text-sm text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                    <i class="fas fa-times"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Attendance Table - Optimized for 45 records -->
+    <div class="bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 print-full">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3 flex justify-between items-center">
+            <h3 class="font-semibold text-white text-sm flex items-center">
+                <i class="fas fa-table mr-2"></i>
+                Attendance Records
+            </h3>
+            <span class="text-xs font-medium bg-white/20 text-white px-3 py-1 rounded-full">
+                Showing {{ attendances|slice:":45"|length }} of {{ attendances|length }} records
+            </span>
+        </div>
+
+        <form id="bulk-delete-form" method="post" action="{% url 'attendance_bulk_delete' %}"
+            onsubmit="return confirm('Are you sure you want to delete selected records?');">
+            {% csrf_token %}
+            <div class="attendance-table-container">
+                {% if attendances %}
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-600 text-xs uppercase sticky top-0 z-10">
+                        <tr>
+                            <th class="px-3 py-3 text-left font-semibold w-10">
+                                <input type="checkbox" id="select-all"
+                                    class="rounded text-emerald-600 focus:ring-emerald-500">
+                            </th>
+                            <th class="px-3 py-3 text-left font-semibold w-10">#</th>
+                            <th class="px-3 py-3 text-left font-semibold">Employee</th>
+                            <th class="px-3 py-3 text-left font-semibold">Date</th>
+                            <th class="px-3 py-3 text-center font-semibold">Status</th>
+                            <th class="px-3 py-3 text-center font-semibold">Time</th>
+                            <th class="px-3 py-3 text-center font-semibold">Hours</th>
+                            <th class="px-3 py-3 text-center font-semibold no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for attendance in attendances|slice:":45" %}
+                        <tr class="hover:bg-emerald-50 transition-colors {% cycle 'bg-white' 'bg-gray-50' %}">
+                            <td class="px-3 py-2">
+                                <input type="checkbox" name="attendance_ids" value="{{ attendance.pk }}"
+                                    class="attendance-select rounded text-emerald-600 focus:ring-emerald-500">
+                            </td>
+                            <td class="px-3 py-2 text-gray-500 font-mono text-xs">{{ forloop.counter }}</td>
+                            <!-- Employee - Compact -->
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-2">
+                                    {% if attendance.employee.image %}
+                                    <img src="{{ attendance.employee.image.url }}" alt="{{ attendance.employee.name }}"
+                                        class="h-8 w-8 rounded-full object-cover border border-gray-200">
+                                    {% else %}
+                                    <div
+                                        class="h-8 w-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white text-xs font-bold">
+                                        {{ attendance.employee.name|slice:":1" }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="min-w-0">
+                                        <div class="font-medium text-gray-900 truncate">{{ attendance.employee.name }}
+                                        </div>
+                                        <div class="text-xs text-gray-500">{{ attendance.employee.employee_id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <!-- Date -->
+                            <td class="px-3 py-2 text-gray-600 whitespace-nowrap">
+                                <span class="font-medium">{{ attendance.date|date:"d M" }}</span>
+                                <span class="text-gray-400 text-xs block">{{ attendance.date|date:"Y" }}</span>
+                            </td>
+                            <!-- Status with Color -->
+                            <td class="px-3 py-2 text-center">
+                                {% if attendance.status == 'Present' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                                    <i class="fas fa-check-circle mr-1"></i> Present
+                                </span>
+                                {% elif attendance.status == 'Late' %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">
+                                    <i class="fas fa-clock mr-1"></i> Late
+                                    {% if attendance.late_minutes > 0 %}
+                                    <span class="ml-1 opacity-75">({{ attendance.late_display }})</span>
+                                    {% endif %}
+                                </span>
+                                {% else %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                                    <i class="fas fa-times-circle mr-1"></i> Absent
+                                </span>
+                                {% endif %}
+                            </td>
+                            <!-- Time In/Out Combined -->
+                            <td class="px-3 py-2 text-center font-mono text-gray-700">
+                                {% if attendance.time_in and attendance.time_out %}
+                                <span class="text-green-600">{{ attendance.time_in|time:"H:i" }}</span>
+                                <span class="text-gray-400 mx-1">→</span>
+                                <span class="text-red-600">{{ attendance.time_out|time:"H:i" }}</span>
+                                {% else %}
+                                <span class="text-gray-400">—</span>
+                                {% endif %}
+                            </td>
+                            <!-- Hours -->
+                            <td class="px-3 py-2 text-center">
+                                {% if attendance.status == 'Absent' %}
+                                <span class="text-red-600 font-bold">0 minutes</span>
+                                {% else %}
+                                <span class="text-green-600 font-bold">{{ attendance.hours_display }}</span>
+                                {% endif %}
+                            </td>
+                            <!-- Actions -->
+                            <td class="px-3 py-2 text-center no-print">
+                                <div class="flex items-center justify-center gap-1">
+                                    <a href="{% url 'attendance_detail' attendance.pk %}"
+                                        class="p-1.5 text-blue-600 hover:bg-blue-100 rounded transition-colors"
+                                        title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    {% if rbac.is_superuser or rbac.can_edit.attendance %}
+                                    <a href="{% url 'attendance_update' attendance.pk %}"
+                                        class="p-1.5 text-amber-600 hover:bg-amber-100 rounded transition-colors"
+                                        title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% endif %}
+
+                                    {% if rbac.is_superuser or rbac.can_delete.attendance %}
+                                    <a href="{% url 'attendance_delete' attendance.pk %}"
+                                        class="p-1.5 text-red-600 hover:bg-red-100 rounded transition-colors"
+                                        title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-12">
+                    <div class="h-16 w-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calendar-times text-emerald-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-gray-800 font-medium">No Attendance Records</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Get started by recording attendance.</p>
+                    <a href="{% url 'attendance_create' %}"
+                        class="inline-flex items-center mt-4 px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700">
+                        <i class="fas fa-plus mr-2"></i> Add First Record
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Bulk Actions Footer -->
+            {% if rbac.is_superuser or rbac.can_delete.attendance %}
+            <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between no-print">
+                <div class="flex items-center">
+                    <input type="checkbox" id="select-all-footer"
+                        class="rounded text-emerald-600 focus:ring-emerald-500 mr-2">
+                    <label for="select-all-footer" class="text-sm text-gray-700 font-medium cursor-pointer">Select
+                        All</label>
+                    <span id="selected-count" class="ml-3 text-xs text-gray-500 hidden">(0 selected)</span>
+                </div>
+                <button type="submit" id="bulk-delete-btn-footer" disabled
+                    class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg shadow hover:bg-red-700 transition-all opacity-50 cursor-not-allowed">
+                    <i class="mr-2 fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Quick Stats - Summary -->
+    {% if attendances %}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4 no-print">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-3 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-blue-100">Total</p>
+                    <h3 class="text-xl font-bold">{{ attendances|length }}</h3>
+                </div>
+                <i class="fas fa-list text-blue-200"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-3 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-green-100">Present</p>
+                    <h3 class="text-xl font-bold">{{ present_count|default:0 }}</h3>
+                </div>
+                <i class="fas fa-check-circle text-green-200"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-yellow-500 to-orange-500 text-white p-3 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-yellow-100">Late</p>
+                    <h3 class="text-xl font-bold">{{ late_count|default:0 }}</h3>
+                </div>
+                <i class="fas fa-clock text-yellow-200"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-red-500 to-red-600 text-white p-3 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-red-100">Absent</p>
+                    <h3 class="text-xl font-bold">{{ absent_count|default:0 }}</h3>
+                </div>
+                <i class="fas fa-times-circle text-red-200"></i>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pagination Controls -->
+    {% if attendances.has_other_pages %}
+    <div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-emerald-50 to-teal-50">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+                <!-- Page Info -->
+                <div class="text-sm text-gray-700">
+                    <div class="flex items-center gap-2 mb-2 lg:mb-0">
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs">
+                            <i class="fas fa-file-alt mr-1"></i>
+                            Page {{ attendances.number }} of {{ attendances.paginator.num_pages }}
+                        </span>
+                        <span class="text-gray-400">•</span>
+                        <span class="text-gray-600">
+                            Showing <strong class="text-emerald-700">{{ attendances.start_index }}</strong>
+                            to <strong class="text-emerald-700">{{ attendances.end_index }}</strong>
+                            of <strong class="text-emerald-700">{{ attendances.paginator.count }}</strong> records
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Pagination Buttons -->
+                <nav aria-label="Attendance pagination" class="w-full lg:w-auto">
+                    <ul class="pagination mb-0 flex items-center justify-center gap-2 flex-wrap">
+                        <!-- First & Previous -->
+                        {% if attendances.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 transition-all shadow-sm hover:shadow font-medium"
+                                href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}{% if employee_filter %}&employee={{ employee_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 transition-all shadow-sm hover:shadow font-medium"
+                                href="?page={{ attendances.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}{% if employee_filter %}&employee={{ employee_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                                <span class="hidden sm:inline">Previous</span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span
+                                class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed">
+                                <i class="fas fa-angle-double-left"></i>
+                            </span>
+                        </li>
+                        <li class="page-item disabled">
+                            <span
+                                class="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed">
+                                <i class="fas fa-chevron-left"></i>
+                                <span class="hidden sm:inline">Previous</span>
+                            </span>
+                        </li>
+                        {% endif %}
+
+                        <!-- Page Numbers (show current ±3) -->
+                        {% for num in attendances.paginator.page_range %}
+                        {% if attendances.number == num %}
+                        <li class="page-item active">
+                            <span
+                                class="inline-flex items-center px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold shadow-lg border-0 transform scale-110">
+                                {{ num }}
+                            </span>
+                        </li>
+                        {% elif num > attendances.number|add:'-4' and num < attendances.number|add:'4' %} <li
+                            class="page-item">
+                            <a class="page-link inline-flex items-center px-4 py-2 rounded-lg bg-white hover:bg-emerald-50 text-gray-700 hover:text-emerald-600 border border-gray-200 hover:border-emerald-300 transition-all shadow-sm hover:shadow font-medium"
+                                href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}{% if employee_filter %}&employee={{ employee_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                {{ num }}
+                            </a>
+                            </li>
+                            {% elif num == attendances.number|add:'-4' or num == attendances.number|add:'4' %}
+                            <li class="page-item disabled">
+                                <span class="inline-flex items-center px-2 text-gray-400">…</span>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                            <!-- Next & Last -->
+                            {% if attendances.has_next %}
+                            <li class="page-item">
+                                <a class="page-link inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 transition-all shadow-sm hover:shadow font-medium"
+                                    href="?page={{ attendances.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}{% if employee_filter %}&employee={{ employee_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                    <span class="hidden sm:inline">Next</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 transition-all shadow-sm hover:shadow font-medium"
+                                    href="?page={{ attendances.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}{% if employee_filter %}&employee={{ employee_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span
+                                    class="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed">
+                                    <span class="hidden sm:inline">Next</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span
+                                    class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </span>
+                            </li>
+                            {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectAllHeader = document.getElementById('select-all');
+        const selectAllFooter = document.getElementById('select-all-footer');
+        const selectAllTopAction = document.getElementById('select-all-top-action');
+
+        const rowCheckboxes = document.querySelectorAll('.attendance-select');
+        const bulkDeleteBtnFooter = document.getElementById('bulk-delete-btn-footer');
+        const bulkDeleteBtnHeader = document.getElementById('bulk-delete-btn-header');
+        const selectedCountSpan = document.getElementById('selected-count');
+
+        function updateUI() {
+            const checkedBoxes = Array.from(rowCheckboxes).filter(cb => cb.checked);
+            const count = checkedBoxes.length;
+            const allChecked = count > 0 && count === rowCheckboxes.length;
+
+            // Update Select All checkboxes
+            if (selectAllHeader) selectAllHeader.checked = allChecked;
+            if (selectAllFooter) selectAllFooter.checked = allChecked;
+            if (selectAllTopAction) selectAllTopAction.checked = allChecked;
+
+            // Update Footer Delete Button
+            if (bulkDeleteBtnFooter) {
+                if (count > 0) {
+                    bulkDeleteBtnFooter.disabled = false;
+                    bulkDeleteBtnFooter.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    bulkDeleteBtnFooter.disabled = true;
+                    bulkDeleteBtnFooter.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            // Update Header Delete Button (Always visible, just disabled)
+            if (bulkDeleteBtnHeader) {
+                if (count > 0) {
+                    bulkDeleteBtnHeader.disabled = false;
+                    bulkDeleteBtnHeader.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    bulkDeleteBtnHeader.disabled = true;
+                    bulkDeleteBtnHeader.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            // Update Count Text
+            if (selectedCountSpan) {
+                if (count > 0) {
+                    selectedCountSpan.textContent = `(${count} selected)`;
+                    selectedCountSpan.classList.remove('hidden');
+                } else {
+                    selectedCountSpan.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleAll(checked) {
+            rowCheckboxes.forEach(cb => {
+                cb.checked = checked;
+            });
+            updateUI();
+        }
+
+        [selectAllHeader, selectAllFooter, selectAllTopAction].forEach(cb => {
+            if (cb) {
+                cb.addEventListener('change', function () {
+                    toggleAll(this.checked);
+                });
+            }
+        });
+
+        rowCheckboxes.forEach(cb => {
+            cb.addEventListener('change', updateUI);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+{% load ems_extras %}
+
+{% block title %}{{ employee.name }} - Weekly Details - EMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'weekly_attendance' %}?week_offset={{ week_offset }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div>
+                <h1 class="h3 mb-0 text-gray-800 font-bold">{{ employee.name }}</h1>
+                <p class="text-sm text-gray-500 mt-1">Weekly Attendance: {{ week_start|date:"M d" }} - {{
+                    week_end|date:"M d" }}, {{ current_year }}</p>
+            </div>
+        </div>
+
+        <!-- Week Navigation -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-2 d-inline-flex align-items-center gap-2">
+            <a href="?week_offset={{ week_offset|add:'-1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+
+            {% if week_offset != 0 %}
+            <a href="?week_offset=0" class="btn btn-sm btn-outline-primary text-xs">
+                This Week
+            </a>
+            {% endif %}
+
+            <a href="?week_offset={{ week_offset|add:'1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Present</p>
+                    <h3 class="text-3xl font-bold">{{ present_count }}</h3>
+                    <p class="text-xs text-green-100 opacity-80 mt-1">Days</p>
+                </div>
+                <div class="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-check text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-yellow-100 text-sm font-medium">Late</p>
+                    <h3 class="text-3xl font-bold">{{ late_count }}</h3>
+                    <p class="text-xs text-yellow-100 opacity-80 mt-1">Times</p>
+                </div>
+                <div class="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-clock text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Absent</p>
+                    <h3 class="text-3xl font-bold">{{ absent_count }}</h3>
+                    <p class="text-xs text-red-100 opacity-80 mt-1">Days</p>
+                </div>
+                <div class="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-times text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Total Hours</p>
+                    <h3 class="text-3xl font-bold text-gray-800">{{ total_hours|floatformat:1 }}</h3>
+                    <p class="text-xs text-gray-400 mt-1">Worked</p>
+                </div>
+                <div class="h-12 w-12 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                    <i class="fas fa-hourglass-half text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Breakdown -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gray-50 px-6 py-3 border-b border-gray-200">
+            <h3 class="font-semibold text-gray-800">Daily Breakdown</h3>
+        </div>
+
+        <div class="divide-y divide-gray-100">
+            {% for day in week_days %}
+            {% with record=records_by_date|get_item:day %}
+            <div class="p-4 hover:bg-gray-50 transition-colors">
+                <div class="flex items-center justify-between">
+                    <!-- Day Info -->
+                    <div class="flex items-center gap-4 min-w-[200px]">
+                        <div class="flex flex-col items-center bg-gray-100 rounded-lg p-3 w-16">
+                            <span class="text-xs font-bold text-gray-500 uppercase">{{ day|date:"D" }}</span>
+                            <span class="text-2xl font-bold text-gray-800">{{ day|date:"d" }}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">{{ day|date:"l" }}</h4>
+                            <span class="text-xs text-gray-500">{{ day|date:"F Y" }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Details -->
+                    <div class="flex-1 px-6">
+                        {% if record %}
+                        <div class="flex items-center gap-6">
+                            <!-- Status Badge -->
+                            <div class="w-32">
+                                {% if record.status == 'Present' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                    <i class="fas fa-check mr-1.5"></i> Present
+                                </span>
+                                {% elif record.status == 'Late' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
+                                    <i class="fas fa-clock mr-1.5"></i> Late
+                                    {% if record.late_minutes > 0 %}
+                                    <span class="ml-1">({{ record.late_display }})</span>
+                                    {% endif %}
+                                </span>
+                                {% elif record.status == 'Absent' %}
+                                <span
+                                    class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                                    <i class="fas fa-times mr-1.5"></i> Absent
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Time -->
+                            <div class="flex flex-col min-w-[120px]">
+                                <span class="text-xs text-gray-500 mb-1">Time</span>
+                                <span class="text-sm font-mono text-gray-700">
+                                    {% if record.time_in and record.time_out %}
+                                    {{ record.time_in|time:"H:i" }} - {{ record.time_out|time:"H:i" }}
+                                    {% else %}
+                                    <span class="text-gray-400">—</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <!-- Hours Worked -->
+                            <div class="flex flex-col min-w-[100px]">
+                                <span class="text-xs text-gray-500 mb-1">Hours</span>
+                                <span
+                                    class="text-sm font-bold {% if record.present_hours %}text-green-600{% else %}text-gray-400{% endif %}">
+                                    {% if record.present_hours %}
+                                    {{ record.hours_display }}
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <span class="text-sm text-gray-400 italic">No record</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

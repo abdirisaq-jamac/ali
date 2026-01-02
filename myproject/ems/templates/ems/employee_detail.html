@@ -1,0 +1,571 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+{% load ems_extras %}
+
+{% block title %}{{ employee.name }} - EMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    @media (max-width: 991px) {
+        .detail-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        height: fit-content;
+    }
+
+    .section-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-header.personal {
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        color: white;
+    }
+
+    .section-header.work {
+        background: linear-gradient(135deg, #10b981, #047857);
+        color: white;
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .section-body {
+        padding: 1.5rem;
+    }
+
+    .profile-header {
+        text-align: center;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #e5e7eb;
+        margin-bottom: 1rem;
+    }
+
+    .profile-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #10b981);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+        margin: 0 auto 1rem;
+    }
+
+    .profile-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+
+    .profile-title {
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+    .badge-row {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .info-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .badge-male {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-female {
+        background: #fce7f3;
+        color: #be185d;
+    }
+
+    .badge-age {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .badge-education {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .info-item {
+        padding: 0.75rem;
+        background: #f9fafb;
+        border-radius: 10px;
+    }
+
+    .info-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .info-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th {
+        background: #f3f4f6;
+        padding: 0.75rem;
+        text-align: left;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .attendance-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 0.875rem;
+    }
+
+    .attendance-table tr:hover {
+        background: #f9fafb;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-present {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .status-late {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .status-absent {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        padding: 1rem 1.5rem;
+        background: #f9fafb;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        transition: all 0.2s;
+    }
+
+    .btn-edit {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .btn-edit:hover {
+        background: #fde68a;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .btn-delete:hover {
+        background: #fecaca;
+    }
+
+    .btn-back {
+        background: #e5e7eb;
+        color: #4b5563;
+    }
+
+    .btn-back:hover {
+        background: #d1d5db;
+    }
+
+    .btn-add {
+        background: #d1fae5;
+        color: #047857;
+        margin-left: auto;
+    }
+
+    .btn-add:hover {
+        background: #a7f3d0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #9ca3af;
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        color: #d1d5db;
+    }
+
+    .page-header-bar {
+        background: white;
+        padding: 1rem 1.5rem;
+        margin-bottom: 0;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-header-bar h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .btn-print {
+        background: #06b6d4;
+        color: white;
+    }
+
+    .btn-print:hover {
+        background: #0891b2;
+        color: white;
+    }
+
+    .btn-pdf {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-pdf:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .btn-excel {
+        background: #22c55e;
+        color: white;
+    }
+
+    .btn-excel:hover {
+        background: #16a34a;
+        color: white;
+    }
+
+    .export-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-right: 1rem;
+        padding-right: 1rem;
+        border-right: 1px solid #e5e7eb;
+    }
+
+    @media print {
+
+        .page-header-bar,
+        .no-print,
+        .btn-action,
+        .export-buttons,
+        .sidebar {
+            display: none !important;
+        }
+
+        .detail-container {
+            padding: 0;
+            display: block;
+        }
+
+        .section-card {
+            box-shadow: none;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 1rem;
+            page-break-inside: avoid;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            background: white !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-bar no-print">
+    <h1>
+        <i class="fas fa-user text-blue-600"></i>
+        Employee Details
+    </h1>
+    <div class="d-flex gap-2 align-items-center">
+        <!-- Export Buttons -->
+        <div class="export-buttons">
+            <button onclick="window.print()" class="btn-action btn-print">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <a href="{% url 'employee_export_pdf' employee.pk %}" class="btn-action btn-pdf">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+            <a href="{% url 'employee_export_excel' employee.pk %}" class="btn-action btn-excel">
+                <i class="fas fa-file-excel"></i> Excel
+            </a>
+        </div>
+        <!-- Action Buttons -->
+        {% if perms.ems.edit_employee_registry or perms.ems.manage_employee_registry %}
+        <a href="{% url 'employee_update' employee.pk %}" class="btn-action btn-edit">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        {% endif %}
+
+        {% if perms.ems.delete_employee_registry or perms.ems.manage_employee_registry %}
+        <a href="{% url 'employee_delete' employee.pk %}" class="btn-action btn-delete">
+            <i class="fas fa-trash"></i> Delete
+        </a>
+        {% endif %}
+        <a href="{% url 'employee_list' %}" class="btn-action btn-back">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<!-- Employee Header (Minimal) -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="d-flex align-items-center gap-4">
+        {% if employee.image %}
+        <img src="{{ employee.image.url }}" alt="{{ employee.name }}"
+            class="h-16 w-16 rounded-full object-cover border border-gray-200">
+        {% else %}
+        <div
+            class="h-16 w-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold">
+            {{ employee.name|slice:":1" }}
+        </div>
+        {% endif %}
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800 m-0">{{ employee.name }}</h2>
+            <div class="text-gray-500 flex items-center gap-3 mt-1">
+                <span><i class="fas fa-id-card me-1"></i> {{ employee.employee_id }}</span>
+                <span class="text-gray-300">|</span>
+                <span><i class="fas fa-briefcase me-1"></i> {{ employee.title }}</span>
+                <span class="text-gray-300">|</span>
+                <span><i class="fas fa-building me-1"></i> {{ employee.faculty }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Stats Summary -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-green-50 border border-green-100 rounded-lg p-4 flex items-center justify-between">
+        <div>
+            <div class="text-sm text-green-600 font-medium">Total Present</div>
+            <div class="text-2xl font-bold text-green-700">{{ present_count }}</div>
+        </div>
+        <div class="h-10 w-10 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+            <i class="fas fa-check"></i>
+        </div>
+    </div>
+    <div class="bg-yellow-50 border border-yellow-100 rounded-lg p-4 flex items-center justify-between">
+        <div>
+            <div class="text-sm text-yellow-600 font-medium">Total Late</div>
+            <div class="text-2xl font-bold text-yellow-700">{{ late_count }}</div>
+        </div>
+        <div class="h-10 w-10 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
+            <i class="fas fa-clock"></i>
+        </div>
+    </div>
+    <div class="bg-red-50 border border-red-100 rounded-lg p-4 flex items-center justify-between">
+        <div>
+            <div class="text-sm text-red-600 font-medium">Total Absent</div>
+            <div class="text-2xl font-bold text-red-700">{{ absent_count }}</div>
+        </div>
+        <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center text-red-600">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance List (Full Width) -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h3 class="font-bold text-gray-800 m-0">
+            <i class="fas fa-calendar-alt text-blue-600 me-2"></i> Attendance History
+        </h3>
+        {% if perms.ems.manage_attendance_registry %}
+        <a href="{% url 'attendance_create' %}?employee={{ employee.pk }}" class="btn btn-sm btn-success">
+            <i class="fas fa-plus me-1"></i> Add Record
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="bg-light text-gray-600">
+                <tr>
+                    <th class="px-6 py-3 border-bottom">Date</th>
+                    <th class="px-6 py-3 border-bottom">Status</th>
+                    <th class="px-6 py-3 border-bottom text-center">Time In</th>
+                    <th class="px-6 py-3 border-bottom text-center">Time Out</th>
+                    <th class="px-6 py-3 border-bottom text-center">Duration</th>
+                    <th class="px-6 py-3 border-bottom text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attendance in attendances %}
+                <tr>
+                    <td class="px-6 py-3 align-middle">
+                        <span class="font-medium text-gray-900">{{ attendance.date|date:"M d, Y" }}</span>
+                        <span class="text-xs text-gray-500 block">{{ attendance.date|date:"l" }}</span>
+                    </td>
+                    <td class="px-6 py-3 align-middle">
+                        {% if attendance.status == 'Present' %}
+                        <span class="badge bg-green-100 text-green-700 border border-green-200 px-3 py-1 rounded-full">
+                            <i class="fas fa-check-circle me-1"></i> Present
+                        </span>
+                        {% elif attendance.status == 'Late' %}
+                        <span
+                            class="badge bg-yellow-100 text-yellow-700 border border-yellow-200 px-3 py-1 rounded-full">
+                            <i class="fas fa-clock me-1"></i> Late
+                        </span>
+                        {% else %}
+                        <span class="badge bg-red-100 text-red-700 border border-red-200 px-3 py-1 rounded-full">
+                            <i class="fas fa-times-circle me-1"></i> Absent
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-3 align-middle text-center font-mono text-sm">
+                        {{ attendance.time_in|time:"H:i"|default:"-" }}
+                    </td>
+                    <td class="px-6 py-3 align-middle text-center font-mono text-sm">
+                        {{ attendance.time_out|time:"H:i"|default:"-" }}
+                    </td>
+                    <td class="px-6 py-3 align-middle text-center">
+                        <span
+                            class="font-bold {% if attendance.status == 'Present' %}text-green-600{% elif attendance.status == 'Late' %}text-yellow-600{% else %}text-red-400{% endif %}">
+                            {{ attendance.present_hours|hours_to_minutes }} min
+                        </span>
+                        {% if attendance.status == 'Late' %}
+                        <div class="text-xs text-yellow-600 mt-1">
+                            Late: {{ attendance.late_time|hours_to_minutes }}m
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-3 align-middle text-center">
+                        <div class="btn-group btn-group-sm">
+                            {% if perms.ems.edit_attendance_registry or perms.ems.manage_attendance_registry %}
+                            <a href="{% url 'attendance_update' attendance.pk %}" class="btn btn-light text-blue-600"
+                                title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if perms.ems.delete_attendance_registry or perms.ems.manage_attendance_registry %}
+                            <a href="{% url 'attendance_delete' attendance.pk %}" class="btn btn-light text-red-600"
+                                title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-gray-500">
+                        <div class="py-4">
+                            <i class="fas fa-clipboard-list text-gray-300 text-4xl mb-3"></i>
+                            <p>No attendance records found for this employee.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

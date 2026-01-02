@@ -1,0 +1,187 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}{{ employee.name }} - Yearly Details - EMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'yearly_attendance' %}?year_offset={{ year_offset }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div>
+                <h1 class="h3 mb-0 text-gray-800 font-bold">{{ employee.name }}</h1>
+                <p class="text-sm text-gray-500 mt-1">Yearly Attendance: {{ year }}</p>
+            </div>
+        </div>
+
+        <!-- Year Navigation -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-2 d-inline-flex align-items-center gap-2">
+            <a href="?year_offset={{ year_offset|add:'-1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+
+            {% if year_offset != 0 %}
+            <a href="?year_offset=0" class="btn btn-sm btn-outline-primary text-xs">
+                This Year
+            </a>
+            {% endif %}
+
+            <a href="?year_offset={{ year_offset|add:'1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Present</p>
+                    <h3 class="text-4xl font-bold">{{ present_count }}</h3>
+                    <p class="text-xs text-green-100 opacity-80 mt-1">Days in {{ year }}</p>
+                </div>
+                <div class="h-14 w-14 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-check text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-yellow-100 text-sm font-medium">Late</p>
+                    <h3 class="text-4xl font-bold">{{ late_count }}</h3>
+                    <p class="text-xs text-yellow-100 opacity-80 mt-1">Times in {{ year }}</p>
+                </div>
+                <div class="h-14 w-14 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-clock text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 text-white p-4 rounded-xl shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Absent</p>
+                    <h3 class="text-4xl font-bold">{{ absent_count }}</h3>
+                    <p class="text-xs text-red-100 opacity-80 mt-1">Days in {{ year }}</p>
+                </div>
+                <div class="h-14 w-14 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fas fa-times text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Total Hours</p>
+                    <h3 class="text-4xl font-bold text-gray-800">{{ total_hours|floatformat:0 }}</h3>
+                    <p class="text-xs text-gray-400 mt-1">Worked in {{ year }}</p>
+                </div>
+                <div class="h-14 w-14 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+                    <i class="fas fa-hourglass-half text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Breakdown -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gray-50 px-6 py-3 border-b border-gray-200">
+            <h3 class="font-semibold text-gray-800">Monthly Breakdown - {{ year }}</h3>
+        </div>
+
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for month in monthly_breakdown %}
+                <div
+                    class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow {% if month.total > 0 %}bg-white{% else %}bg-gray-50{% endif %}">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-semibold text-gray-800">{{ month.month_name }}</h4>
+                        {% if month.total > 0 %}
+                        <span class="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-800 font-semibold">
+                            {{ month.total }} days
+                        </span>
+                        {% else %}
+                        <span class="text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-500">
+                            No data
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if month.total > 0 %}
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="h-6 w-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs"></i>
+                                </span>
+                                <span class="text-sm text-gray-600">Present</span>
+                            </div>
+                            <span class="text-lg font-bold text-green-600">{{ month.present }}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="h-6 w-6 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center">
+                                    <i class="fas fa-clock text-xs"></i>
+                                </span>
+                                <span class="text-sm text-gray-600">Late</span>
+                            </div>
+                            <span class="text-lg font-bold text-yellow-600">{{ month.late }}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="h-6 w-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+                                    <i class="fas fa-times text-xs"></i>
+                                </span>
+                                <span class="text-sm text-gray-600">Absent</span>
+                            </div>
+                            <span class="text-lg font-bold text-red-600">{{ month.absent }}</span>
+                        </div>
+
+                        <div class="pt-2 border-t border-gray-200 flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Total Hours</span>
+                            <span class="text-sm font-bold text-blue-600">{{ month.hours|floatformat:1 }}h</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times text-gray-300 text-2xl mb-2"></i>
+                        <p class="text-xs text-gray-400">No attendance recorded</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex items-start gap-3">
+            <i class="fas fa-info-circle text-blue-600 mt-1"></i>
+            <div class="text-sm text-blue-800">
+                <strong>Yearly Summary for {{ employee.name }}</strong>
+                <ul class="mt-2 ml-4 list-disc">
+                    <li>Total attendance records: <strong>{{ total_records }}</strong></li>
+                    <li>Present days: <strong class="text-green-700">{{ present_count }}</strong></li>
+                    <li>Late arrivals: <strong class="text-yellow-700">{{ late_count }}</strong></li>
+                    <li>Absent days: <strong class="text-red-700">{{ absent_count }}</strong></li>
+                    <li>Total hours worked: <strong class="text-blue-700">{{ total_hours|floatformat:1 }} hours</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

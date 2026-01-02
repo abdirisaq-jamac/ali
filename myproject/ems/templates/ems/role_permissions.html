@@ -1,0 +1,178 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Configure Permissions: {{ role.name }} - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid max-w-5xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="text-purple-600 fas fa-key"></i>
+                Configure Permissions
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Setting permissions for role: <span class="font-semibold text-purple-600">{{ role.name }}</span>
+            </p>
+        </div>
+        <a href="{% url 'role_list' %}"
+            class="text-gray-500 hover:text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors">
+            <i class="fas fa-times text-lg"></i>
+        </a>
+    </div>
+
+    <!-- Permission Levels Legend -->
+    <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 mb-6 border border-purple-100">
+        <h3 class="text-sm font-bold text-purple-800 mb-3">
+            <i class="fas fa-info-circle mr-1"></i> Permission Levels
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-red-600">No Access</span>
+                <p class="text-gray-500 mt-0.5">Module hidden</p>
+            </div>
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-blue-600">View Only</span>
+                <p class="text-gray-500 mt-0.5">Read-only access</p>
+            </div>
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-yellow-600">View & Edit</span>
+                <p class="text-gray-500 mt-0.5">Can modify data</p>
+            </div>
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-orange-600">View & Delete</span>
+                <p class="text-gray-500 mt-0.5">Can remove records</p>
+            </div>
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-teal-600">View, Add, Edit & Delete</span>
+                <p class="text-gray-500 mt-0.5">Can create & modify</p>
+            </div>
+            <div class="bg-white rounded p-2 border border-gray-200">
+                <span class="font-semibold text-green-600">Full Access</span>
+                <p class="text-gray-500 mt-0.5">All permissions</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permissions Form -->
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100">
+            <div class="bg-gradient-to-r from-purple-500 to-indigo-600 px-6 py-4">
+                <h3 class="font-bold text-white text-lg flex items-center">
+                    <i class="fas fa-cogs mr-2"></i>
+                    Module Permissions
+                </h3>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Module</th>
+                            <th
+                                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Permission Level</th>
+                            <th
+                                class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <i class="fas fa-download text-blue-500"></i> Download
+                            </th>
+                            <th
+                                class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <i class="fas fa-print text-cyan-500"></i> Print
+                            </th>
+                            <th
+                                class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <i class="fas fa-file-excel text-green-500"></i> Excel
+                            </th>
+                            <th
+                                class="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <i class="fas fa-file-pdf text-red-500"></i> PDF
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for perm in permissions_data %}
+                        <tr class="hover:bg-purple-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="h-8 w-8 rounded-lg bg-purple-100 flex items-center justify-center">
+                                        {% if 'employee' in perm.module_code %}
+                                        <i class="fas fa-users text-purple-600 text-sm"></i>
+                                        {% elif 'attendance' in perm.module_code %}
+                                        <i class="fas fa-calendar-check text-purple-600 text-sm"></i>
+                                        {% elif 'report' in perm.module_code %}
+                                        <i class="fas fa-chart-bar text-purple-600 text-sm"></i>
+                                        {% elif 'profile' in perm.module_code %}
+                                        <i class="fas fa-user text-purple-600 text-sm"></i>
+                                        {% elif 'user' in perm.module_code or 'role' in perm.module_code %}
+                                        <i class="fas fa-user-shield text-purple-600 text-sm"></i>
+                                        {% else %}
+                                        <i class="fas fa-cube text-purple-600 text-sm"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="font-medium text-gray-800">{{ perm.module_name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-4">
+                                <select name="perm_{{ perm.module_code }}"
+                                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                    {% for value, label in permission_choices %}
+                                    <option value="{{ value }}" {% if perm.permission_level == value %}selected{% endif
+                                        %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <label class="inline-flex items-center justify-center">
+                                    <input type="checkbox" name="download_{{ perm.module_code }}"
+                                        class="rounded text-purple-600 focus:ring-purple-500" {% if perm.can_download
+                                        %}checked{% endif %}>
+                                </label>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <label class="inline-flex items-center justify-center">
+                                    <input type="checkbox" name="print_{{ perm.module_code }}"
+                                        class="rounded text-purple-600 focus:ring-purple-500" {% if perm.can_print
+                                        %}checked{% endif %}>
+                                </label>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <label class="inline-flex items-center justify-center">
+                                    <input type="checkbox" name="excel_{{ perm.module_code }}"
+                                        class="rounded text-purple-600 focus:ring-purple-500" {% if
+                                        perm.can_export_excel %}checked{% endif %}>
+                                </label>
+                            </td>
+                            <td class="px-4 py-4 text-center">
+                                <label class="inline-flex items-center justify-center">
+                                    <input type="checkbox" name="pdf_{{ perm.module_code }}"
+                                        class="rounded text-purple-600 focus:ring-purple-500" {% if perm.can_export_pdf
+                                        %}checked{% endif %}>
+                                </label>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Actions Footer -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                <a href="{% url 'role_list' %}"
+                    class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Roles
+                </a>
+                <button type="submit"
+                    class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-purple-600 rounded-lg shadow-md hover:bg-purple-700 focus:ring-4 focus:ring-purple-200 transition-all">
+                    <i class="fas fa-save mr-2"></i> Save Permissions
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Delete User - EMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'user_list' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="page-title">Delete User</h1>
+            <p class="page-subtitle">Security verification required</p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-lg">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-exclamation-triangle fa-4x text-danger animate-pulse"></i>
+                </div>
+
+                <h3 class="mb-3">Are you sure?</h3>
+                <p class="text-muted mb-4 px-4">
+                    You are about to delete <strong>{{ user_obj.username }}</strong>.
+                    This will permanently remove their access to the system. This action cannot be undone.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger btn-lg px-5">
+                            <i class="fas fa-trash me-2"></i> Yes, Delete User
+                        </button>
+                        <a href="{% url 'user_list' %}" class="btn btn-secondary btn-lg px-5">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .animate-pulse {
+        animation: pulse 2s infinite ease-in-out;
+    }
+</style>
+{% endblock %}

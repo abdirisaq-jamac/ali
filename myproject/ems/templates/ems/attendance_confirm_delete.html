@@ -1,0 +1,92 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Delete Attendance - EMS{% endblock %}
+
+{% block content %}
+<div class="px-6 py-8 container-fluid max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-trash-alt text-red-500 mr-2"></i>
+            Delete Attendance
+        </h1>
+        <p class="mt-2 text-gray-600">Confirm attendance record deletion</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg border-2 border-red-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-red-500 to-red-600 px-6 py-4">
+            <h3 class="text-lg font-bold text-white flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Confirm Deletion
+            </h3>
+        </div>
+
+        <div class="p-8 text-center">
+
+            <div class="relative inline-block mb-6">
+                {% if attendance.employee.image %}
+                <img src="{{ attendance.employee.image.url }}" alt="{{ attendance.employee.name }}"
+                    class="h-24 w-24 rounded-full object-cover border-4 border-white shadow-md mx-auto">
+                {% else %}
+                <div
+                    class="h-24 w-24 rounded-full bg-gradient-to-br from-red-400 to-pink-500 flex items-center justify-center text-white shadow-md mx-auto border-4 border-white">
+                    <i class="fas fa-user text-3xl"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <h4 class="text-xl font-bold text-gray-900 mb-6">{{ attendance.employee.name }}</h4>
+
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-8 text-left rounded-r-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-circle text-red-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-red-700">
+                            <span class="font-bold">Warning:</span> Are you sure you want to delete this attendance
+                            record? This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-6 mb-8 text-left space-y-3 border border-gray-100">
+                <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+                    <span class="text-gray-500 font-medium text-sm">Date</span>
+                    <span class="text-gray-900 font-bold">{{ attendance.date|date:"F d, Y" }}</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+                    <span class="text-gray-500 font-medium text-sm">Status</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                        {% if attendance.status == 'Present' %}bg-green-100 text-green-800
+                        {% elif attendance.status == 'Late' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ attendance.status }}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+                    <span class="text-gray-500 font-medium text-sm">Time In</span>
+                    <span class="text-gray-900 font-mono">{{ attendance.time_in|time:"H:i"|default:"N/A" }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500 font-medium text-sm">Time Out</span>
+                    <span class="text-gray-900 font-mono">{{ attendance.time_out|time:"H:i"|default:"N/A" }}</span>
+                </div>
+            </div>
+
+            <form method="post" class="flex gap-4 justify-center">
+                {% csrf_token %}
+                <a href="{% url 'attendance_list' %}"
+                    class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">
+                    <i class="fas fa-times mr-2"></i> Cancel
+                </a>
+                <button type="submit"
+                    class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+                    <i class="fas fa-trash mr-2"></i> Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}User Management - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">User Management</h1>
+        <p class="text-sm text-gray-500">Manage system users - Add, Edit, and Delete</p>
+    </div>
+
+    <!-- Action Button -->
+    <div class="mb-6">
+        {% if rbac.is_superuser or rbac.can_add.user_management %}
+        <a href="{% url 'user_create' %}"
+            class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 transition-all">
+            <i class="mr-2 fas fa-user-plus"></i> Add New User
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-100 border-b-2 border-gray-200">
+                    <tr>
+                        <th class="px-6 py-4 text-left font-bold text-gray-700 uppercase tracking-wider">Username</th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-700 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-4 text-center font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-700 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-4 text-center font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for user_obj in users %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-base">
+                                    {{ user_obj.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-gray-900">{{ user_obj.username }}</div>
+                                    {% if user_obj == request.user %}
+                                    <span class="text-xs text-blue-600 font-medium">(You)</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-gray-700">
+                            {{ user_obj.email|default:"No email provided" }}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if user_obj.is_active %}
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1.5"></i> Active
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
+                                <i class="fas fa-times-circle mr-1.5"></i> Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if user_obj.is_superuser %}
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                                <i class="fas fa-crown mr-1.5"></i> Administrator
+                            </span>
+                            {% else %}
+                            {% with user_role=user_obj.user_role %}
+                            {% if user_role and user_role.role %}
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                {{ user_role.role.name }}
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
+                                No Role Assigned
+                            </span>
+                            {% endif %}
+                            {% endwith %}
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2">
+                                {% if rbac.is_superuser or rbac.can_edit.user_management %}
+                                <a href="{% url 'user_update' user_obj.pk %}"
+                                    class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors"
+                                    title="Edit User">
+                                    <i class="fas fa-edit mr-1"></i> Edit
+                                </a>
+                                {% endif %}
+                                {% if rbac.is_superuser or rbac.can_delete.user_management %}
+                                {% if user_obj != request.user %}
+                                <a href="{% url 'user_delete' user_obj.pk %}"
+                                    class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 rounded-md hover:bg-red-100 transition-colors"
+                                    title="Delete User">
+                                    <i class="fas fa-trash mr-1"></i> Delete
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-16 text-center">
+                            <div
+                                class="h-20 w-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-users text-gray-400 text-3xl"></i>
+                            </div>
+                            <h3 class="text-gray-700 font-semibold text-lg mb-2">No Users Found</h3>
+                            <p class="text-gray-500 text-sm mb-4">
+                                Get started by creating your first user.
+                            </p>
+                            {% if rbac.is_superuser or rbac.can_add.user_management %}
+                            <a href="{% url 'user_create' %}"
+                                class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">
+                                <i class="fas fa-plus mr-2"></i> Add First User
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

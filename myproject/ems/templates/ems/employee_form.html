@@ -1,0 +1,252 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Employee - EMS{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 container-fluid">
+    <div class="flex gap-6">
+        <!-- Main Form - Left Aligned -->
+        <div class="w-full max-w-2xl">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                        {% if action == 'Create' %}
+                        <i class="text-blue-600 fas fa-user-plus"></i>
+                        {% else %}
+                        <i class="text-blue-600 fas fa-user-edit"></i>
+                        {% endif %}
+                        {{ action }} Employee
+                    </h1>
+                    <p class="text-sm text-gray-500 mt-1">
+                        {% if action == 'Create' %}Quick registration form{% else %}Update employee info{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Simplified Form Card -->
+            <div class="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-100">
+                <form method="post" enctype="multipart/form-data" class="p-6">
+                    {% csrf_token %}
+
+                    <div class="space-y-6">
+                        <!-- 1. Full Name -->
+                        <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                            <span
+                                class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">1</span>
+                            <div class="flex-grow">
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}<p class="text-xs text-red-500 mt-1">{{ form.name.errors.0 }}
+                                </p>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- 2 & 3. Form Number & Employee ID -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-start gap-4 p-3 bg-white rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">2</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Form Number</label>
+                                    {{ form.form_number }}
+                                    {% if form.form_number.errors %}<p class="text-xs text-red-500 mt-1">{{
+                                        form.form_number.errors.0 }}</p>{% endif %}
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-3 bg-white rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">3</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Employee ID</label>
+                                    {{ form.employee_id }}
+                                    {% if form.employee_id.errors %}<p class="text-xs text-red-500 mt-1">{{
+                                        form.employee_id.errors.0 }}</p>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 & 5. Job Title & Education -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">4</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Job Title</label>
+                                    {{ form.title }}
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">5</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Education</label>
+                                    {{ form.education_level }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Phone Number -->
+                        <div class="flex items-start gap-4 p-3 bg-white rounded-lg border border-gray-100">
+                            <span
+                                class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">6</span>
+                            <div class="flex-grow">
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Phone Number</label>
+                                {{ form.phone }}
+                            </div>
+                        </div>
+
+                        <!-- 7 & 8. Gender & Age -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">7</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Gender</label>
+                                    {{ form.gender }}
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                <span
+                                    class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">8</span>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">Age</label>
+                                    {{ form.age }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 9. Department -->
+                        <div class="flex items-start gap-4 p-3 bg-white rounded-lg border border-gray-100">
+                            <span
+                                class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">9</span>
+                            <div class="flex-grow">
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Department/Faculty</label>
+                                {{ form.faculty }}
+                            </div>
+                        </div>
+
+                        <!-- 10. Address -->
+                        <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                            <span
+                                class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold font-mono border border-blue-200">10</span>
+                            <div class="flex-grow">
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Address</label>
+                                {{ form.address }}
+                            </div>
+                        </div>
+
+                        <!-- 11. Photo -->
+                        <div class="flex items-start gap-4 p-3 bg-indigo-50 rounded-lg border border-indigo-100">
+                            <span
+                                class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white font-bold font-mono shadow-md">11</span>
+                            <div class="flex-grow">
+                                <label class="block text-sm font-bold text-indigo-900 mb-2">Attach Photo</label>
+                                <div class="flex items-center gap-4">
+                                    {% if employee and employee.image %}
+                                    <img src="{{ employee.image.url }}"
+                                        class="h-16 w-16 rounded-full object-cover border-2 border-white shadow">
+                                    {% endif %}
+                                    <div class="flex-1">
+                                        {{ form.image }}
+                                        <p class="text-xs text-indigo-500 mt-1">Supports JPG, PNG</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complete Action -->
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <button type="submit"
+                            class="w-full flex items-center justify-center py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all font-bold text-lg">
+                            <i class="fas fa-check-circle mr-3"></i> COMPLETE REGISTRATION
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Side Panel - Quick Actions & Info -->
+        <div class="hidden lg:block w-72">
+            <!-- Action Buttons Panel -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-100 p-4 mb-4">
+                <h3 class="text-sm font-bold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-bolt text-yellow-500 mr-2"></i> Quick Actions
+                </h3>
+                <div class="space-y-2">
+                    <a href="{% url 'employee_list' %}"
+                        class="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i class="fas fa-list text-blue-500 mr-3 w-5"></i> View All Employees
+                    </a>
+                    <a href="{% url 'attendance_create' %}"
+                        class="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i class="fas fa-calendar-plus text-green-500 mr-3 w-5"></i> Add Attendance
+                    </a>
+                    <a href="{% url 'report' %}"
+                        class="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i class="fas fa-chart-bar text-purple-500 mr-3 w-5"></i> View Reports
+                    </a>
+                    <a href="{% url 'dashboard' %}"
+                        class="w-full flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i class="fas fa-home text-indigo-500 mr-3 w-5"></i> Go to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                <h3 class="text-sm font-bold text-blue-800 mb-2 flex items-center">
+                    <i class="fas fa-lightbulb text-blue-500 mr-2"></i> Tips
+                </h3>
+                <ul class="text-xs text-blue-700 space-y-1.5">
+                    <li><i class="fas fa-check text-blue-400 mr-1.5"></i> Only essential fields shown</li>
+                    <li><i class="fas fa-check text-blue-400 mr-1.5"></i> Fast registration for bulk entry</li>
+                    <li><i class="fas fa-check text-blue-400 mr-1.5"></i> More details can be added later</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #id_name,
+    #id_form_number,
+    #id_employee_id,
+    #id_title,
+    #id_education_level,
+    #id_phone,
+    #id_faculty,
+    #id_gender,
+    #id_age,
+    #id_address {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.15s;
+    }
+
+    #id_name:focus,
+    #id_form_number:focus,
+    #id_employee_id:focus,
+    #id_title:focus,
+    #id_education_level:focus,
+    #id_phone:focus,
+    #id_faculty:focus,
+    #id_gender:focus,
+    #id_age:focus,
+    #id_address:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    #id_image {
+        width: 100%;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}

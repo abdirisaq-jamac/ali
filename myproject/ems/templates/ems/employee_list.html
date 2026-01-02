@@ -1,0 +1,266 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Employees - EMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-users"></i>
+                Employees
+            </h1>
+            <p class="page-subtitle">Manage employee information and records</p>
+        </div>
+        {% if rbac.is_superuser or rbac.can_add.employee_attendance %}
+        <a href="{% url 'employee_create' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-user-plus"></i> Add New Employee
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" action="{% url 'employee_list' %}">
+            {% if request.GET.gender %}
+            <input type="hidden" name="gender" value="{{ request.GET.gender }}">
+            {% endif %}
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" class="form-control" placeholder="Search by name, ID, or title..."
+                    value="{{ search }}">
+            </div>
+            {% if request.GET.gender %}
+            <div class="mt-2">
+                <span class="badge bg-primary">
+                    Gender: {{ request.GET.gender }}
+                    <a href="{% url 'employee_list' %}{% if search %}?search={{ search }}{% endif %}"
+                        class="text-white ms-2 text-decoration-none">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </span>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Employees Table as Sheet Summary -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <h3 class="font-bold text-gray-800">
+            <i class="fas fa-list-ol mr-2 text-blue-500"></i>
+            Employee Registry Summary
+        </h3>
+        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Total: {{
+            employees.count }}</span>
+    </div>
+
+    <div class="overflow-x-auto">
+        {% if employees %}
+        <table class="w-full text-sm text-left">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-200">
+                <tr>
+                    <th scope="col" class="px-6 py-3 w-16 text-center">#</th>
+                    <th scope="col" class="px-6 py-3 w-24">Photo</th>
+                    <th scope="col" class="px-6 py-3">Full Name</th>
+                    <th scope="col" class="px-6 py-3">ID Number</th>
+                    <th scope="col" class="px-6 py-3">Job Title</th>
+                    <th scope="col" class="px-6 py-3">Department</th>
+                    <th scope="col" class="px-6 py-3 text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for employee in employees %}
+                <tr class="bg-white hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 text-center font-mono font-bold text-gray-500">
+                        {{ forloop.counter|add:employees.start_index|add:"-1" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if employee.image %}
+                        <img src="{{ employee.image.url }}" alt="{{ employee.name }}"
+                            class="h-10 w-10 rounded-full object-cover border border-gray-200">
+                        {% else %}
+                        <div
+                            class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold">
+                            {{ employee.name|slice:":1" }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-gray-900">
+                        {{ employee.name }}
+                    </td>
+                    <td class="px-6 py-4 font-mono text-gray-600">
+                        {{ employee.employee_id }}
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">
+                        {{ employee.title }}
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">
+                        <span class="inline-block px-2 py-1 bg-gray-100 rounded text-xs">
+                            {{ employee.faculty }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{% url 'employee_detail' employee.pk %}"
+                                class="p-2 text-blue-600 hover:bg-blue-50 rounded" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+
+                            {% if rbac.is_superuser or rbac.can_edit.employee_attendance %}
+                            <a href="{% url 'employee_update' employee.pk %}"
+                                class="p-2 text-amber-600 hover:bg-amber-50 rounded" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if rbac.is_superuser or rbac.can_add.attendance %}
+                            <a href="{% url 'attendance_create' %}?employee={{ employee.pk }}"
+                                class="p-2 text-emerald-600 hover:bg-emerald-50 rounded" title="Attendance">
+                                <i class="fas fa-calendar-check"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if rbac.is_superuser or rbac.can_delete.employee_attendance %}
+                            <a href="{% url 'employee_delete' employee.pk %}"
+                                class="p-2 text-red-600 hover:bg-red-50 rounded" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="h-16 w-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-user-plus text-gray-300 text-2xl"></i>
+            </div>
+            <h3 class="text-gray-500 font-medium">No Employees Registered</h3>
+            <p class="text-gray-400 text-sm mt-1">Use the form to add the first employee</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination Controls -->
+    {% if employees.has_other_pages %}
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Page Info -->
+            <div class="text-sm text-gray-600">
+                <span class="font-semibold text-gray-800">Page {{ employees.number }}</span>
+                of
+                <span class="font-semibold text-gray-800">{{ employees.paginator.num_pages }}</span>
+                <span class="mx-2">|</span>
+                Showing
+                <span class="font-semibold text-gray-800">{{ employees.start_index }}</span>
+                to
+                <span class="font-semibold text-gray-800">{{ employees.end_index }}</span>
+                of
+                <span class="font-semibold text-gray-800">{{ employees.paginator.count }}</span>
+                employees
+            </div>
+
+            <!-- Pagination Buttons -->
+            <nav aria-label="Employee pagination">
+                <ul class="pagination mb-0 flex items-center gap-1">
+                    <!-- First Page -->
+                    {% if employees.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link px-3 py-2 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-gray-200 transition-colors flex items-center gap-1"
+                            href="?page=1{% if search %}&search={{ search }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">
+                            <i class="fas fa-angle-double-left text-xs"></i>
+                            <span class="hidden sm:inline">First</span>
+                        </a>
+                    </li>
+
+                    <!-- Previous Page -->
+                    <li class="page-item">
+                        <a class="page-link px-3 py-2 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-gray-200 transition-colors flex items-center gap-1"
+                            href="?page={{ employees.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">
+                            <i class="fas fa-chevron-left text-xs"></i>
+                            <span class="hidden sm:inline">Prev</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span
+                            class="page-link px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed flex items-center gap-1">
+                            <i class="fas fa-angle-double-left text-xs"></i>
+                            <span class="hidden sm:inline">First</span>
+                        </span>
+                    </li>
+                    <li class="page-item disabled">
+                        <span
+                            class="page-link px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed flex items-center gap-1">
+                            <i class="fas fa-chevron-left text-xs"></i>
+                            <span class="hidden sm:inline">Prev</span>
+                        </span>
+                    </li>
+                    {% endif %}
+
+                    <!-- Page Numbers -->
+                    {% for num in employees.paginator.page_range %}
+                    {% if employees.number == num %}
+                    <li class="page-item active">
+                        <span
+                            class="page-link px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold shadow-md border-0">
+                            {{ num }}
+                        </span>
+                    </li>
+                    {% elif num > employees.number|add:'-3' and num < employees.number|add:'3' %} <li class="page-item">
+                        <a class="page-link px-4 py-2 rounded-lg bg-white hover:bg-blue-50 text-gray-700 hover:text-blue-600 border border-gray-200 transition-colors font-medium"
+                            href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">
+                            {{ num }}
+                        </a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        <!-- Next Page -->
+                        {% if employees.has_next %}
+                        <li class="page-item">
+                            <a class="page-link px-3 py-2 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-gray-200 transition-colors flex items-center gap-1"
+                                href="?page={{ employees.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">
+                                <span class="hidden sm:inline">Next</span>
+                                <i class="fas fa-chevron-right text-xs"></i>
+                            </a>
+                        </li>
+
+                        <!-- Last Page -->
+                        <li class="page-item">
+                            <a class="page-link px-3 py-2 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-gray-200 transition-colors flex items-center gap-1"
+                                href="?page={{ employees.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">
+                                <span class="hidden sm:inline">Last</span>
+                                <i class="fas fa-angle-double-right text-xs"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span
+                                class="page-link px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed flex items-center gap-1">
+                                <span class="hidden sm:inline">Next</span>
+                                <i class="fas fa-chevron-right text-xs"></i>
+                            </span>
+                        </li>
+                        <li class="page-item disabled">
+                            <span
+                                class="page-link px-3 py-2 rounded-lg bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed flex items-center gap-1">
+                                <span class="hidden sm:inline">Last</span>
+                                <i class="fas fa-angle-double-right text-xs"></i>
+                            </span>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

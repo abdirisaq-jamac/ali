@@ -1,0 +1,6 @@
+reportlab
+openpyxl
+django
+bootstrap5
+django-bootstrap5
+# Add other dependencies if known, but these are the ones we just identified as missing or critical.

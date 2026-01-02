@@ -1,0 +1,177 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+
+{% block title %}Yearly Attendance Tracking - EMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header with Year Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 font-bold flex items-center gap-2">
+                <i class="fas fa-calendar text-purple-600"></i>
+                Yearly Attendance Tracking
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">{{ year }} - Full Year Overview</p>
+        </div>
+
+        <!-- Year Navigation Controls -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-2 d-inline-flex align-items-center gap-2">
+            <a href="?year_offset={{ year_offset|add:'-1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+
+            {% if year_offset != 0 %}
+            <a href="?year_offset=0" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-calendar-day"></i> This Year
+            </a>
+            {% endif %}
+
+            <a href="?year_offset={{ year_offset|add:'1' }}" class="btn btn-sm btn-outline-secondary">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Yearly Overview Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-purple-500 to-indigo-600 px-4 py-3">
+            <h3 class="font-semibold text-white text-sm flex items-center">
+                <i class="fas fa-users mr-2"></i>
+                Employees - Yearly Attendance ({{ attendance_data|length}} employees)
+            </h3>
+        </div>
+
+        {% if attendance_data %}
+        <div class="table-responsive">
+            <table class="table table-sm mb-0" style="font-size: 0.875rem;">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-semibold text-gray-700 sticky left-0 bg-gray-50 z-10"
+                            style="min-width: 150px;">Employee</th>
+                        {% for month_name in month_names %}
+                        <th class="px-2 py-2 text-center font-semibold text-gray-700 text-xs" style="min-width: 60px;">
+                            {{ month_name }}
+                        </th>
+                        {% endfor %}
+                        <th class="px-3 py-2 text-center font-semibold text-gray-700 bg-green-50">
+                            <i class="fas fa-check text-green-600"></i> P
+                        </th>
+                        <th class="px-3 py-2 text-center font-semibold text-gray-700 bg-yellow-50">
+                            <i class="fas fa-clock text-yellow-600"></i> L
+                        </th>
+                        <th class="px-3 py-2 text-center font-semibold text-gray-700 bg-red-50">
+                            <i class="fas fa-times text-red-600"></i> A
+                        </th>
+                        <th class="px-3 py-2 text-center font-semibold text-gray-700 bg-blue-50">
+                            Total
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in attendance_data %}
+                    <tr class="hover:bg-gray-50 transition-colors cursor-pointer"
+                        onclick="window.location='{% url 'employee_yearly_detail' data.employee.pk %}?year_offset={{ year_offset }}';">
+                        <td class="px-3 py-2 sticky left-0 bg-white hover:bg-gray-50">
+                            <div class="flex items-center gap-2">
+                                {% if data.employee.image %}
+                                <img src="{{ data.employee.image.url }}"
+                                    class="h-8 w-8 rounded-full object-cover border border-gray-200"
+                                    alt="{{ data.employee.name }}">
+                                {% else %}
+                                <div
+                                    class="h-8 w-8 rounded-full bg-gradient-to-br from-purple-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
+                                    {{ data.employee.name|slice:":2"|upper }}
+                                </div>
+                                {% endif %}
+                                <div class="text-sm">
+                                    <div class="font-medium text-gray-900">{{ data.employee.name }}</div>
+                                    <div class="text-xs text-gray-500">{{ data.employee.employee_id }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Monthly Data -->
+                        {% for month_stat in data.monthly_stats %}
+                        <td class="px-2 py-2 text-center">
+                            {% if month_stat.total > 0 %}
+                            <div class="text-xs">
+                                <div class="flex flex-col gap-1">
+                                    {% if month_stat.present > 0 %}
+                                    <span class="text-green-600 font-semibold">{{ month_stat.present }}</span>
+                                    {% endif %}
+                                    {% if month_stat.late > 0 %}
+                                    <span class="text-yellow-600 font-semibold">{{ month_stat.late }}</span>
+                                    {% endif %}
+                                    {% if month_stat.absent > 0 %}
+                                    <span class="text-red-600 font-semibold">{{ month_stat.absent }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <span class="text-gray-300">-</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+
+                        <!-- Yearly Totals -->
+                        <td class="px-3 py-2 text-center bg-green-50">
+                            <span class="font-bold text-green-700 text-lg">{{ data.yearly_present }}</span>
+                        </td>
+                        <td class="px-3 py-2 text-center bg-yellow-50">
+                            <span class="font-bold text-yellow-700 text-lg">{{ data.yearly_late }}</span>
+                        </td>
+                        <td class="px-3 py-2 text-center bg-red-50">
+                            <span class="font-bold text-red-700 text-lg">{{ data.yearly_absent }}</span>
+                        </td>
+                        <td class="px-3 py-2 text-center bg-blue-50">
+                            <span class="font-bold text-blue-700 text-lg">{{ data.yearly_total }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
+            </div>
+            <h3 class="text-gray-800 font-medium">No Attendance Records</h3>
+            <p class="text-gray-500 mt-1 text-sm">No employees have attendance records for {{ year }}.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Legend -->
+    {% if attendance_data %}
+    <div class="mt-4 bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="flex flex-wrap gap-6 justify-center text-sm">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-6 w-6 rounded-full bg-green-100 text-green-600 items-center justify-center">
+                    <i class="fas fa-check text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>P</strong> = Present</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span
+                    class="inline-flex h-6 w-6 rounded-full bg-yellow-100 text-yellow-600 items-center justify-center">
+                    <i class="fas fa-clock text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>L</strong> = Late</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-6 w-6 rounded-full bg-red-100 text-red-600 items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </span>
+                <span class="text-gray-700"><strong>A</strong> = Absent</span>
+            </div>
+            <div class="flex items-center gap-2 border-l border-gray-300 pl-4">
+                <span class="text-gray-400">ℹ️</span>
+                <span class="text-gray-600">Click on any employee row to view detailed yearly breakdown</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

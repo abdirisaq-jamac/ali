@@ -1,0 +1,196 @@
+{% extends 'ems/base.html' %}
+{% load static %}
+{% load ems_extras %}
+
+{% block title %}Monthly Attendance Tracking - EMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header with Month Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 font-bold flex items-center gap-2">
+                <i class="fas fa-calendar-alt text-blue-600"></i>
+                Monthly Attendance Tracking
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">{{ month_name }} {{ year }}</p>
+        </div>
+
+        <!-- Month Navigation Controls -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-2 d-inline-flex align-items-center gap-2">
+            <a href="?month_offset={{ month_offset|add:'-1' }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+
+            {% if month_offset != 0 %}
+            <a href="?month_offset=0" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-calendar-day"></i> This Month
+            </a>
+            {% endif %}
+
+            <a href="?month_offset={{ month_offset|add:'1' }}" class="btn btn-sm btn-outline-secondary">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    {% if attendance_data %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl shadow-md">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-blue-100 text-sm font-medium">Total Employees</p>
+                        <h3 class="text-3xl font-bold">{{ attendance_data|length }}</h3>
+                    </div>
+                    <i class="fas fa-users text-3xl opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl shadow-md">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-green-100 text-sm font-medium">Days in Month</p>
+                        <h3 class="text-3xl font-bold">{{ month_days|length }}</h3>
+                    </div>
+                    <i class="fas fa-calendar text-3xl opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-gradient-to-br from-yellow-400 to-orange-500 text-white p-4 rounded-xl shadow-md">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-yellow-100 text-sm font-medium">Date Range</p>
+                        <h3 class="text-lg font-bold">{{ first_day|date:"M d" }} - {{ last_day|date:"d" }}</h3>
+                    </div>
+                    <i class="fas fa-calendar-check text-3xl opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Month & Year</p>
+                        <h3 class="text-xl font-bold text-gray-800">{{ month_name }} {{ year }}</h3>
+                    </div>
+                    <i class="fas fa-info-circle text-3xl text-gray-300"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Employee List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-3">
+            <h3 class="font-semibold text-white text-sm flex items-center">
+                <i class="fas fa-users mr-2"></i>
+                Employees - Monthly Attendance Summary
+            </h3>
+        </div>
+
+        {% if attendance_data %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-gray-700">Employee</th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-green-50">
+                            <i class="fas fa-check text-green-600"></i> Present
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-yellow-50">
+                            <i class="fas fa-clock text-yellow-600"></i> Late
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-red-50">
+                            <i class="fas fa-times text-red-600"></i> Absent
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700 bg-blue-50">
+                            <i class="fas fa-clock text-blue-600"></i> Total Hours
+                        </th>
+                        <th class="px-4 py-3 text-center font-semibold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in attendance_data %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                {% if data.employee.image %}
+                                <img src="{{ data.employee.image.url }}"
+                                    class="h-12 w-12 rounded-full object-cover border-2 border-gray-200"
+                                    alt="{{ data.employee.name }}">
+                                {% else %}
+                                <div
+                                    class="h-12 w-12 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+                                    {{ data.employee.name|slice:":2"|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="font-medium text-gray-900">{{ data.employee.name }}</div>
+                                    <div class="text-xs text-gray-500">{{ data.employee.employee_id }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="px-4 py-3 text-center bg-green-50">
+                            <span class="text-2xl font-bold text-green-700">{{ data.present_count }}</span>
+                            <div class="text-xs text-green-600 mt-1">days</div>
+                        </td>
+                        <td class="px-4 py-3 text-center bg-yellow-50">
+                            <span class="text-2xl font-bold text-yellow-700">{{ data.late_count }}</span>
+                            <div class="text-xs text-yellow-600 mt-1">times</div>
+                        </td>
+                        <td class="px-4 py-3 text-center bg-red-50">
+                            <span class="text-2xl font-bold text-red-700">{{ data.absent_count }}</span>
+                            <div class="text-xs text-red-600 mt-1">days</div>
+                        </td>
+                        <td class="px-4 py-3 text-center bg-blue-50">
+                            <span class="text-xl font-bold text-blue-700">{{ data.total_hours|floatformat:1 }}</span>
+                            <div class="text-xs text-blue-600 mt-1">hours</div>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <a href="{% url 'employee_monthly_detail' data.employee.pk %}?month_offset={{ month_offset }}"
+                                class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="h-16 w-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
+            </div>
+            <h3 class="text-gray-800 font-medium">No Attendance Records</h3>
+            <p class="text-gray-500 mt-1 text-sm">No employees have attendance records for {{ month_name }} {{ year }}.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Info Note -->
+    {% if attendance_data %}
+    <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex items-start gap-3">
+            <i class="fas fa-info-circle text-blue-600 mt-1"></i>
+            <div class="text-sm text-blue-800">
+                <strong>How to use:</strong> Click the "View Details" button for any employee to see their complete
+                monthly attendance breakdown including:
+                <ul class="mt-2 ml-4 list-disc">
+                    <li>Daily calendar view with color-coded attendance</li>
+                    <li>Detailed records for each day</li>
+                    <li>Time in/out and hours worked</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
